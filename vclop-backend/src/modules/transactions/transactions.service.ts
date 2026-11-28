@@ -200,6 +200,19 @@ export class TransactionsService {
     const start = new Date(targetDate.setHours(0, 0, 0, 0));
     const end = new Date(targetDate.setHours(23, 59, 59, 999));
 
+    // Get VA transaction IDs that have been reconciled to repayment transactions
+    const vaLinkedRepaymentIds = await this.prisma.virtualAccountTransaction.findMany({
+      where: {
+        repaymentTransactionId: { not: null },
+        receivedAt: { gte: start, lte: end },
+      },
+      select: { repaymentTransactionId: true },
+    }).then(results => 
+      results
+        .map(r => r.repaymentTransactionId)
+        .filter((id): id is string => id !== null)
+    );
+
     const [vaCount, vaSum, manualCount, manualSum] = await Promise.all([
       this.prisma.virtualAccountTransaction.count({
         where: { receivedAt: { gte: start, lte: end } },
@@ -208,11 +221,18 @@ export class TransactionsService {
         where: { receivedAt: { gte: start, lte: end } },
         _sum: { amount: true },
       }),
+      // Exclude repayments that came from VA transactions to avoid double-counting
       this.prisma.repaymentTransaction.count({
-        where: { createdAt: { gte: start, lte: end } },
+        where: { 
+          createdAt: { gte: start, lte: end },
+          NOT: { id: { in: vaLinkedRepaymentIds } },
+        },
       }),
       this.prisma.repaymentTransaction.aggregate({
-        where: { createdAt: { gte: start, lte: end } },
+        where: { 
+          createdAt: { gte: start, lte: end },
+          NOT: { id: { in: vaLinkedRepaymentIds } },
+        },
         _sum: { amount: true },
       }),
     ]);
