@@ -13,7 +13,7 @@ import {
 import { formatCurrency, formatDate } from '@/lib/utils';
 import { toast } from 'sonner';
 import { useAuthStore } from '@/stores/auth.store';
-import disbursementsService, { DisbursementTransaction } from '@/services/disbursements.service';
+import disbursementsService from '@/services/disbursements.service';
 
 type StatusFilter = 'ALL' | 'PENDING' | 'PROCESSING' | 'COMPLETED' | 'FAILED';
 type EntityTypeFilter = 'ALL' | 'LOAN' | 'TRANSPORT' | 'EXPENSE' | 'STAFF_LOAN' | 'SALARY' | 'BONUS';
@@ -74,8 +74,8 @@ export default function DisbursementsPage() {
   const stats = {
     pending: pendingDisbursements.length,
     failed: failedDisbursements.length,
-    pendingAmount: pendingDisbursements.reduce((sum, d) => sum + Number(d.amount), 0),
-    failedAmount: failedDisbursements.reduce((sum, d) => sum + Number(d.amount), 0),
+    pendingAmount: pendingDisbursements.reduce((sum: number, d: any) => sum + Number(d.amount), 0),
+    failedAmount: failedDisbursements.reduce((sum: number, d: any) => sum + Number(d.amount), 0),
   };
 
   const isLoading = loadingPending || loadingFailed;

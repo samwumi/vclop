@@ -1194,6 +1194,10 @@ export function MyEmploymentPage() {
                   alert('Please fill in all required fields');
                   return;
                 }
+                if (!employmentData.bankAccountNumber || !employmentData.bankCode) {
+                  alert('Please provide your bank account details');
+                  return;
+                }
                 createMyEmploymentMutation.mutate();
               }}
               className="p-6 space-y-4"
@@ -1306,7 +1310,6 @@ export function MyEmploymentPage() {
                     <BankSelect
                       value={employmentData.bankCode || ''}
                       onChange={(code) => setEmploymentData({ ...employmentData, bankCode: code })}
-                      required
                     />
                     <p className="text-xs text-gray-500 mt-1">Search by typing bank name (e.g., "gtb", "access")</p>
                   </div>
