@@ -14,7 +14,7 @@ import {
 import { api } from '@/lib/axios';
 import { formatDate } from '@/lib/utils';
 import { SubmissionStatusBadge } from '@/components/SubmissionStatusBadge';
-import { BankSelect } from '@/components/BankSelect';
+import { BankSelect } from '@/components/ui/BankSelect';
 
 interface Department {
   id: string;
@@ -1555,7 +1555,7 @@ export function EmployeeDetailsPage() {
                 </label>
                 <BankSelect
                   value={bankDetails.bankCode}
-                  onChange={(code, name) => {
+                  onChange={(code: string, name: string) => {
                     setBankDetails({
                       ...bankDetails,
                       bankCode: code,
