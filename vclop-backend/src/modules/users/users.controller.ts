@@ -106,6 +106,20 @@ export class UsersController {
     return ok(user, 'User updated successfully');
   }
 
+  // ── Update Bank Details ─────────────────────────────────────────────────────
+  @Patch(':id/bank-details')
+  @RequirePermissions('users:update', 'HR:READ')
+  @Audit({ action: AuditAction.UPDATE, module: 'users', entityType: 'User', getEntityId: (req) => req.params['id'] })
+  @ApiOperation({ summary: 'Update user bank account details' })
+  async updateBankDetails(
+    @Param('id', ParseUUIDPipe) id: string,
+    @Body() dto: { bankAccountNumber: string; bankCode: string; bankName: string },
+    @CurrentUser() actor: RequestUser,
+  ) {
+    const user = await this.service.updateBankDetails(id, dto, actor.id);
+    return ok(user, 'Bank details updated successfully');
+  }
+
   // ── Soft delete ─────────────────────────────────────────────────────────────
   @Delete(':id')
   @RequirePermissions('users:delete')

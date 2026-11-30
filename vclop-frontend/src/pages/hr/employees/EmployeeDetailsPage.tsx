@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { useParams, useNavigate } from 'react-router-dom';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, Briefcase, Plus, Edit, User, Users as UsersIcon, Shield, CheckCircle, XCircle, AlertCircle, Lock, Unlock } from 'lucide-react';
+import { ArrowLeft, Briefcase, Plus, Edit, User, Users as UsersIcon, Shield, CheckCircle, XCircle, AlertCircle, Lock, Unlock, CreditCard } from 'lucide-react';
 import { 
   employmentService, 
   type CreateEmploymentDto, 
@@ -14,6 +14,7 @@ import {
 import { api } from '@/lib/axios';
 import { formatDate } from '@/lib/utils';
 import { SubmissionStatusBadge } from '@/components/SubmissionStatusBadge';
+import { BankSelect } from '@/components/BankSelect';
 
 interface Department {
   id: string;
@@ -36,11 +37,18 @@ export function EmployeeDetailsPage() {
   const [showSalaryModal, setShowSalaryModal] = useState(false);
   const [showGuarantorModal, setShowGuarantorModal] = useState(false);
   const [showNextOfKinModal, setShowNextOfKinModal] = useState(false);
+  const [showBankDetailsModal, setShowBankDetailsModal] = useState(false);
   const [editingGuarantor, setEditingGuarantor] = useState<EmployeeGuarantor | null>(null);
   const [editingNextOfKin, setEditingNextOfKin] = useState<EmployeeNextOfKin | null>(null);
   const [showRejectModal, setShowRejectModal] = useState(false);
   const [showRevisionModal, setShowRevisionModal] = useState(false);
   const [reviewNotes, setReviewNotes] = useState('');
+
+  const [bankDetails, setBankDetails] = useState({
+    bankAccountNumber: '',
+    bankCode: '',
+    bankName: '',
+  });
 
   const [formData, setFormData] = useState<CreateEmploymentDto>({
     hireDate: '',
@@ -315,6 +323,21 @@ export function EmployeeDetailsPage() {
     },
   });
 
+  const updateBankDetailsMutation = useMutation({
+    mutationFn: async (data: { bankAccountNumber: string; bankCode: string; bankName: string }) => {
+      const response = await api.patch(`/users/${userId}/bank-details`, data);
+      return response.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['user-details', userId] });
+      alert('Bank details updated successfully');
+      setShowBankDetailsModal(false);
+    },
+    onError: (error: any) => {
+      alert(error.response?.data?.message || 'Failed to update bank details');
+    },
+  });
+
   const previousEmployment = employmentHistory?.filter(e => !e.isCurrent).slice(0, 2) || [];
 
   const resetGuarantorForm = () => {
@@ -411,6 +434,15 @@ export function EmployeeDetailsPage() {
       isPrimary: nok.isPrimary,
     });
     setShowNextOfKinModal(true);
+  };
+
+  const handleBankDetailsSubmit = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!bankDetails.bankAccountNumber || !bankDetails.bankCode || !bankDetails.bankName) {
+      alert('Please fill in all bank details fields');
+      return;
+    }
+    updateBankDetailsMutation.mutate(bankDetails);
   };
 
   if (isLoading) {
@@ -704,6 +736,56 @@ export function EmployeeDetailsPage() {
                     </div>
                   </div>
                 )}
+
+                {/* Bank Account Details */}
+                <div className="p-3 sm:p-4 bg-green-50 border border-green-200 rounded-lg mb-4 mt-4">
+                  <div className="flex items-center justify-between mb-3">
+                    <h3 className="font-semibold text-green-900 text-sm sm:text-base flex items-center gap-2">
+                      <CreditCard className="w-4 h-4" />
+                      Bank Account Details
+                    </h3>
+                    <button
+                      onClick={() => {
+                        setBankDetails({
+                          bankAccountNumber: user?.bankAccountNumber || '',
+                          bankCode: user?.bankCode || '',
+                          bankName: user?.bankName || '',
+                        });
+                        setShowBankDetailsModal(true);
+                      }}
+                      className="btn-secondary flex items-center gap-2 text-xs sm:text-sm px-2 sm:px-3 py-1 sm:py-2"
+                    >
+                      <Edit className="w-3 h-3 sm:w-4 sm:h-4" />
+                      Edit Bank Details
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 text-xs sm:text-sm">
+                    <div>
+                      <p className="text-green-700">Account Number</p>
+                      <p className="font-bold text-green-900 text-sm sm:text-base">
+                        {user?.bankAccountNumber || <span className="text-gray-400">Not set</span>}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-green-700">Bank Name</p>
+                      <p className="font-bold text-green-900 text-sm sm:text-base">
+                        {user?.bankName || <span className="text-gray-400">Not set</span>}
+                      </p>
+                    </div>
+                    <div>
+                      <p className="text-green-700">Bank Code</p>
+                      <p className="font-bold text-green-900 text-sm sm:text-base">
+                        {user?.bankCode || <span className="text-gray-400">Not set</span>}
+                      </p>
+                    </div>
+                  </div>
+                  {(!user?.bankAccountNumber || !user?.bankCode || !user?.bankName) && (
+                    <p className="text-xs text-yellow-700 mt-2 flex items-center gap-1">
+                      <AlertCircle className="w-3 h-3" />
+                      Bank details required for automatic disbursements (loans, transport, salaries, etc.)
+                    </p>
+                  )}
+                </div>
 
                 {/* Work History - Last 2 Previous Positions */}
                 {previousEmployment.length > 0 && (
@@ -1445,6 +1527,84 @@ export function EmployeeDetailsPage() {
                   className="px-3 sm:px-4 py-2 bg-yellow-600 text-white rounded hover:bg-yellow-700 disabled:opacity-50 text-sm sm:text-base"
                 >
                   {requestRevisionMutation.isPending ? 'Requesting...' : 'Request Revision'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* Bank Details Modal */}
+      {showBankDetailsModal && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center p-4 z-50 overflow-y-auto">
+          <div className="bg-white rounded-lg max-w-md w-full my-8">
+            <div className="p-4 sm:p-6 border-b">
+              <div className="flex items-center gap-2">
+                <CreditCard className="w-5 h-5 text-green-600" />
+                <h2 className="text-lg sm:text-xl font-bold">Update Bank Account Details</h2>
+              </div>
+              <p className="text-xs sm:text-sm text-gray-600 mt-2">
+                Update bank account information for automatic disbursements
+              </p>
+            </div>
+
+            <form onSubmit={handleBankDetailsSubmit} className="p-4 sm:p-6 space-y-4">
+              <div>
+                <label className="block text-sm font-medium mb-2">
+                  Bank Name <span className="text-red-500">*</span>
+                </label>
+                <BankSelect
+                  value={bankDetails.bankCode}
+                  onChange={(code, name) => {
+                    setBankDetails({
+                      ...bankDetails,
+                      bankCode: code,
+                      bankName: name,
+                    });
+                  }}
+                />
+              </div>
+
+              <div>
+                <label className="block text-sm font-medium mb-2">
+                  Account Number <span className="text-red-500">*</span>
+                </label>
+                <input
+                  type="text"
+                  value={bankDetails.bankAccountNumber}
+                  onChange={(e) => {
+                    const value = e.target.value.replace(/\D/g, '').slice(0, 10);
+                    setBankDetails({ ...bankDetails, bankAccountNumber: value });
+                  }}
+                  placeholder="10-digit account number"
+                  maxLength={10}
+                  className="w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent text-sm sm:text-base"
+                />
+                <p className="text-xs text-gray-500 mt-1">
+                  Enter your 10-digit account number
+                </p>
+              </div>
+
+              <div className="p-3 bg-blue-50 border border-blue-200 rounded-lg">
+                <p className="text-xs text-blue-800">
+                  <strong>Note:</strong> These bank details will be used for all automatic payments including loan disbursements, transport advances, salary payments, and other transfers.
+                </p>
+              </div>
+
+              <div className="flex flex-col sm:flex-row justify-end gap-2 sm:gap-3 pt-4 border-t">
+                <button
+                  type="button"
+                  onClick={() => setShowBankDetailsModal(false)}
+                  className="btn-ghost text-sm sm:text-base py-2"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  disabled={updateBankDetailsMutation.isPending}
+                  className="btn-primary text-sm sm:text-base py-2"
+                >
+                  {updateBankDetailsMutation.isPending ? 'Saving...' : 'Save Bank Details'}
                 </button>
               </div>
             </form>

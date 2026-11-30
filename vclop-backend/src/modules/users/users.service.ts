@@ -282,6 +282,52 @@ export class UsersService {
   }
 
   // ────────────────────────────────────────────────────────────────────────────
+  // UPDATE BANK DETAILS
+  // ────────────────────────────────────────────────────────────────────────────
+
+  async updateBankDetails(
+    id: string,
+    dto: { bankAccountNumber: string; bankCode: string; bankName: string },
+    updatedById: string,
+  ): Promise<unknown> {
+    await this.assertExists(id);
+
+    // Validate account number (10 digits)
+    if (!/^\d{10}$/.test(dto.bankAccountNumber)) {
+      throw new BusinessException('Account number must be exactly 10 digits');
+    }
+
+    // Validate bank code (3 digits minimum)
+    if (!dto.bankCode || dto.bankCode.length < 3) {
+      throw new BusinessException('Invalid bank code');
+    }
+
+    const updated = await this.prisma.user.update({
+      where: { id },
+      data: {
+        bankAccountNumber: dto.bankAccountNumber,
+        bankCode: dto.bankCode,
+        bankName: dto.bankName,
+        updatedById,
+      },
+      select: USER_SELECT,
+    });
+
+    this.events.emit('audit.log', {
+      userId: updatedById,
+      action: AuditAction.UPDATE,
+      module: 'users',
+      entityId: id,
+      entityType: 'User',
+      description: `Updated bank details for ${updated.email}`,
+      newValues: { bankName: dto.bankName, bankCode: dto.bankCode },
+      isSuccess: true,
+    });
+
+    return this.mapUser(updated as Record<string, unknown>);
+  }
+
+  // ────────────────────────────────────────────────────────────────────────────
   // SOFT DELETE / RESTORE
   // ────────────────────────────────────────────────────────────────────────────
 
