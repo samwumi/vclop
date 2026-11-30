@@ -143,7 +143,7 @@ export class TransportService {
     this.audit(actorId, AuditAction.UPDATE, id, 'Marked transport request as paid');
     
     // Auto-disburse if approved amount exists and not already disbursed
-    if (request.approvedAmount && request.approvedAmount > 0) {
+    if (request.approvedAmount && Number(request.approvedAmount) > 0) {
       // Check if disbursement already exists
       const existingDisbursement = await this.prisma.disbursementTransaction.findFirst({
         where: {
@@ -159,10 +159,10 @@ export class TransportService {
             entityId: id,
             recipientType: DisbursementRecipientType.EMPLOYEE,
             recipientId: request.requestedById,
-            amount: request.approvedAmount,
+            amount: Number(request.approvedAmount),
             purpose: request.purpose || 'Transport allowance payment',
           });
-          this.audit(actorId, AuditAction.CREATE, id, `Initiated automatic disbursement of ₦${request.approvedAmount.toLocaleString()}`);
+          this.audit(actorId, AuditAction.CREATE, id, `Initiated automatic disbursement of ₦${Number(request.approvedAmount).toLocaleString()}`);
         } catch (error) {
           const errorMessage = error instanceof Error ? error.message : 'Unknown error';
           console.error('[TransportService] Failed to initiate disbursement:', error);
