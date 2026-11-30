@@ -63,6 +63,7 @@ export const APP_ROUTES: RouteConfig[] = [
 
   // ── Finance ────────────────────────────────────────────────────────────────
   { path: '/accounting', label: 'Accounting',  icon: BookOpen, permission: 'loan_applications:disburse', group: 'Finance' },
+  { path: '/accounting/disbursements', label: 'Disbursements', icon: ArrowDownUp, permission: 'DISBURSEMENTS:VIEW', group: 'Finance' },
   { path: '/reports',    label: 'Reports',     icon: BarChart2, permission: 'reports:read', group: 'Finance' },
 
   // ── Recovery ───────────────────────────────────────────────────────────────
