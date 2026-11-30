@@ -1,12 +1,17 @@
 import { Injectable } from '@nestjs/common';
-import { AuditAction, TransportRequestStatus } from '@prisma/client';
+import { AuditAction, TransportRequestStatus, DisbursementEntityType, DisbursementRecipientType } from '@prisma/client';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { PrismaService } from '../../prisma/prisma.service';
 import { BusinessException, ResourceNotFoundException } from '../../common/exceptions/app.exceptions';
+import { DisbursementService } from '../payments/disbursements/disbursement.service';
 
 @Injectable()
 export class TransportService {
-  constructor(private readonly prisma: PrismaService, private readonly events: EventEmitter2) {}
+  constructor(
+    private readonly prisma: PrismaService, 
+    private readonly events: EventEmitter2,
+    private readonly disbursementService: DisbursementService,
+  ) {}
   async list(status?: TransportRequestStatus, location?: string, requesterBranchId?: string) {
     // Build the base where clause
     const requests = await this.prisma.transportRequest.findMany({
@@ -78,8 +83,46 @@ export class TransportService {
     const request = await this.find(id);
     if (request.status !== TransportRequestStatus.PENDING && request.status !== TransportRequestStatus.OPERATIONS_REVIEW) throw new BusinessException('Transport request is not awaiting review');
     if (!approved && !reason) throw new BusinessException('A reason is required when rejecting a transport request');
-    const result = await this.prisma.transportRequest.update({ where: { id }, data: { status: approved ? TransportRequestStatus.APPROVED : TransportRequestStatus.REJECTED, approvedAmount, reason, reviewedById: actorId, reviewedAt: new Date() } });
+    
+    const result = await this.prisma.transportRequest.update({ 
+      where: { id }, 
+      data: { 
+        status: approved ? TransportRequestStatus.APPROVED : TransportRequestStatus.REJECTED, 
+        approvedAmount, 
+        reason, 
+        reviewedById: actorId, 
+        reviewedAt: new Date() 
+      } 
+    });
+    
     this.audit(actorId, AuditAction.UPDATE, id, approved ? 'Approved transport request' : 'Rejected transport request');
+    
+    // Auto-disburse if approved and amount specified
+    if (approved && approvedAmount && approvedAmount > 0) {
+      try {
+        await this.disbursementService.initiateDisbursement(
+          DisbursementEntityType.TRANSPORT,
+          id,
+          DisbursementRecipientType.EMPLOYEE, // Transport is typically for employees
+          request.requestedById, // Disburse to the requester
+          approvedAmount,
+        );
+        this.audit(actorId, AuditAction.CREATE, id, `Initiated automatic disbursement of ₦${approvedAmount.toLocaleString()}`);
+      } catch (error) {
+        // Log error but don't fail the approval
+        console.error('[TransportService] Failed to initiate disbursement:', error);
+        this.events.emit('audit.log', {
+          userId: actorId,
+          action: AuditAction.UPDATE,
+          module: 'transport',
+          entityId: id,
+          entityType: 'TransportRequest',
+          description: `Failed to initiate disbursement: ${error.message}`,
+          isSuccess: false,
+        });
+      }
+    }
+    
     return result;
   }
   async markPaid(id: string, actorId: string) { await this.find(id); const result = await this.prisma.transportRequest.update({ where: { id }, data: { status: TransportRequestStatus.PAID, paidById: actorId, paidAt: new Date() } }); this.audit(actorId, AuditAction.UPDATE, id, 'Paid transport request'); return result; }
