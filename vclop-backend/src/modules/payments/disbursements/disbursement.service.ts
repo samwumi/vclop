@@ -289,20 +289,21 @@ export class DisbursementService {
     bankName: string | null;
   }> {
     if (recipientType === DisbursementRecipientType.CUSTOMER) {
-      const customer = await this.prisma.customer.findUnique({
+      // Customers are stored in users table, NOT customer table
+      const user = await this.prisma.user.findUnique({
         where: { id: recipientId },
       });
 
-      if (!customer) {
+      if (!user) {
         throw new NotFoundException('Customer not found');
       }
 
       return {
-        name: `${customer.firstName} ${customer.lastName}`,
-        accountNumber: customer.bankAccountNumber,
-        accountName: customer.bankAccountNumber, // Will be verified
-        bankCode: customer.bankCode,
-        bankName: null,
+        name: `${user.firstName} ${user.lastName}`,
+        accountNumber: user.bankAccountNumber,
+        accountName: user.bankAccountNumber, // Will be verified by Paystack
+        bankCode: user.bankCode,
+        bankName: user.bankName,
       };
     }
 
@@ -318,7 +319,7 @@ export class DisbursementService {
       return {
         name: `${user.firstName} ${user.lastName}`,
         accountNumber: user.bankAccountNumber,
-        accountName: user.bankAccountNumber, // Will be verified
+        accountName: user.bankAccountNumber, // Will be verified by Paystack
         bankCode: user.bankCode,
         bankName: user.bankName,
       };
