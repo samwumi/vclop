@@ -100,16 +100,17 @@ export class TransportService {
     // Auto-disburse if approved and amount specified
     if (approved && approvedAmount && approvedAmount > 0) {
       try {
-        await this.disbursementService.initiateDisbursement(
-          DisbursementEntityType.TRANSPORT,
-          id,
-          DisbursementRecipientType.EMPLOYEE, // Transport is typically for employees
-          request.requestedById, // Disburse to the requester
-          approvedAmount,
-        );
+        await this.disbursementService.initiateDisbursement({
+          entityType: DisbursementEntityType.TRANSPORT,
+          entityId: id,
+          recipientType: DisbursementRecipientType.EMPLOYEE,
+          recipientId: request.requestedById,
+          amount: approvedAmount,
+        });
         this.audit(actorId, AuditAction.CREATE, id, `Initiated automatic disbursement of ₦${approvedAmount.toLocaleString()}`);
       } catch (error) {
         // Log error but don't fail the approval
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
         console.error('[TransportService] Failed to initiate disbursement:', error);
         this.events.emit('audit.log', {
           userId: actorId,
@@ -117,7 +118,7 @@ export class TransportService {
           module: 'transport',
           entityId: id,
           entityType: 'TransportRequest',
-          description: `Failed to initiate disbursement: ${error.message}`,
+          description: `Failed to initiate disbursement: ${errorMessage}`,
           isSuccess: false,
         });
       }
