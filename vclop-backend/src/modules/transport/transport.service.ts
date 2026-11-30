@@ -130,7 +130,45 @@ export class TransportService {
   async markPaid(id: string, actorId: string) {
     const request = await this.find(id);
     
-    // Update status to PAID
+    // Validation: Must be APPROVED and have approvedAmount
+    if (request.status !== TransportRequestStatus.APPROVED) {
+      throw new Error(`Cannot mark as paid: Transport request must be APPROVED first (current status: ${request.status})`);
+    }
+    
+    if (!request.approvedAmount || Number(request.approvedAmount) <= 0) {
+      throw new Error('Cannot mark as paid: Transport request must have an approved amount greater than zero');
+    }
+    
+    // Check if disbursement already exists
+    const existingDisbursement = await this.prisma.disbursementTransaction.findFirst({
+      where: {
+        entityType: DisbursementEntityType.TRANSPORT,
+        entityId: id,
+      },
+    });
+    
+    if (existingDisbursement) {
+      throw new Error('Cannot mark as paid: Disbursement already exists for this transport request');
+    }
+    
+    // Initiate disbursement FIRST
+    try {
+      await this.disbursementService.initiateDisbursement({
+        entityType: DisbursementEntityType.TRANSPORT,
+        entityId: id,
+        recipientType: DisbursementRecipientType.EMPLOYEE,
+        recipientId: request.requestedById,
+        amount: Number(request.approvedAmount),
+        purpose: request.purpose || 'Transport allowance payment',
+      });
+      this.audit(actorId, AuditAction.CREATE, id, `Initiated automatic disbursement of ₦${Number(request.approvedAmount).toLocaleString()}`);
+    } catch (error) {
+      const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+      console.error('[TransportService] Failed to initiate disbursement:', error);
+      throw new Error(`Failed to initiate Paystack disbursement: ${errorMessage}`);
+    }
+    
+    // Update status to PAID only after successful disbursement
     const result = await this.prisma.transportRequest.update({
       where: { id },
       data: {
@@ -141,43 +179,6 @@ export class TransportService {
     });
     
     this.audit(actorId, AuditAction.UPDATE, id, 'Marked transport request as paid');
-    
-    // Auto-disburse if approved amount exists and not already disbursed
-    if (request.approvedAmount && Number(request.approvedAmount) > 0) {
-      // Check if disbursement already exists
-      const existingDisbursement = await this.prisma.disbursementTransaction.findFirst({
-        where: {
-          entityType: DisbursementEntityType.TRANSPORT,
-          entityId: id,
-        },
-      });
-      
-      if (!existingDisbursement) {
-        try {
-          await this.disbursementService.initiateDisbursement({
-            entityType: DisbursementEntityType.TRANSPORT,
-            entityId: id,
-            recipientType: DisbursementRecipientType.EMPLOYEE,
-            recipientId: request.requestedById,
-            amount: Number(request.approvedAmount),
-            purpose: request.purpose || 'Transport allowance payment',
-          });
-          this.audit(actorId, AuditAction.CREATE, id, `Initiated automatic disbursement of ₦${Number(request.approvedAmount).toLocaleString()}`);
-        } catch (error) {
-          const errorMessage = error instanceof Error ? error.message : 'Unknown error';
-          console.error('[TransportService] Failed to initiate disbursement:', error);
-          this.events.emit('audit.log', {
-            userId: actorId,
-            action: AuditAction.UPDATE,
-            module: 'transport',
-            entityId: id,
-            entityType: 'TransportRequest',
-            description: `Failed to initiate disbursement: ${errorMessage}`,
-            isSuccess: false,
-          });
-        }
-      }
-    }
     
     return result;
   }
