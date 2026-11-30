@@ -30,6 +30,7 @@ const USER_SELECT = {
   branchId: true, departmentId: true, supervisorId: true, jobTitle: true,
   emailVerifiedAt: true, lastLoginAt: true, mustChangePassword: true,
   twoFactorEnabled: true, timezone: true, locale: true,
+  bankAccountNumber: true, bankCode: true, bankName: true,
   createdAt: true, updatedAt: true, deletedAt: true,
   branch: { select: { id: true, name: true, code: true } },
   department: { select: { id: true, name: true, code: true } },
