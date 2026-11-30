@@ -127,7 +127,60 @@ export class TransportService {
     
     return result;
   }
-  async markPaid(id: string, actorId: string) { await this.find(id); const result = await this.prisma.transportRequest.update({ where: { id }, data: { status: TransportRequestStatus.PAID, paidById: actorId, paidAt: new Date() } }); this.audit(actorId, AuditAction.UPDATE, id, 'Paid transport request'); return result; }
+  async markPaid(id: string, actorId: string) {
+    const request = await this.find(id);
+    
+    // Update status to PAID
+    const result = await this.prisma.transportRequest.update({
+      where: { id },
+      data: {
+        status: TransportRequestStatus.PAID,
+        paidById: actorId,
+        paidAt: new Date(),
+      },
+    });
+    
+    this.audit(actorId, AuditAction.UPDATE, id, 'Marked transport request as paid');
+    
+    // Auto-disburse if approved amount exists and not already disbursed
+    if (request.approvedAmount && request.approvedAmount > 0) {
+      // Check if disbursement already exists
+      const existingDisbursement = await this.prisma.disbursementTransaction.findFirst({
+        where: {
+          entityType: DisbursementEntityType.TRANSPORT,
+          entityId: id,
+        },
+      });
+      
+      if (!existingDisbursement) {
+        try {
+          await this.disbursementService.initiateDisbursement({
+            entityType: DisbursementEntityType.TRANSPORT,
+            entityId: id,
+            recipientType: DisbursementRecipientType.EMPLOYEE,
+            recipientId: request.requestedById,
+            amount: request.approvedAmount,
+            purpose: request.purpose || 'Transport allowance payment',
+          });
+          this.audit(actorId, AuditAction.CREATE, id, `Initiated automatic disbursement of ₦${request.approvedAmount.toLocaleString()}`);
+        } catch (error) {
+          const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+          console.error('[TransportService] Failed to initiate disbursement:', error);
+          this.events.emit('audit.log', {
+            userId: actorId,
+            action: AuditAction.UPDATE,
+            module: 'transport',
+            entityId: id,
+            entityType: 'TransportRequest',
+            description: `Failed to initiate disbursement: ${errorMessage}`,
+            isSuccess: false,
+          });
+        }
+      }
+    }
+    
+    return result;
+  }
   private async find(id: string) { const request = await this.prisma.transportRequest.findUnique({ where: { id } }); if (!request) throw new ResourceNotFoundException('Transport request', id); return request; }
   private audit(userId: string, action: AuditAction, entityId: string, description: string) { this.events.emit('audit.log', { userId, action, module: 'transport', entityId, entityType: 'TransportRequest', description, isSuccess: true }); }
 }
