@@ -106,6 +106,7 @@ export class TransportService {
           recipientType: DisbursementRecipientType.EMPLOYEE,
           recipientId: request.requestedById,
           amount: approvedAmount,
+          purpose: request.purpose || 'Transport allowance payment',
         });
         this.audit(actorId, AuditAction.CREATE, id, `Initiated automatic disbursement of ₦${approvedAmount.toLocaleString()}`);
       } catch (error) {
