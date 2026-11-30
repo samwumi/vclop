@@ -138,7 +138,7 @@ export function AppRouter() {
         {/* Finance */}
         <Route path="/accounting"   element={<ProtectedRoute permission="loan_applications:disburse"><AccountingPage /></ProtectedRoute>} />
         <Route path="/accounting/reconciliation" element={<ProtectedRoute permission="loan_applications:disburse"><ReconciliationPage /></ProtectedRoute>} />
-        <Route path="/accounting/disbursements" element={<ProtectedRoute permission="loan_applications:disburse"><DisbursementsPage /></ProtectedRoute>} />
+        <Route path="/accounting/disbursements" element={<ProtectedRoute permission="DISBURSEMENTS:VIEW"><DisbursementsPage /></ProtectedRoute>} />
         <Route path="/accounting/missing-virtual-accounts" element={<ProtectedRoute permission="loan_applications:disburse"><MissingVirtualAccountsPage /></ProtectedRoute>} />
         <Route path="/reports"           element={<ProtectedRoute permission="reports:read"><ReportsPage /></ProtectedRoute>} />
         <Route path="/reports/location/:branchId" element={<ProtectedRoute permission="reports:read"><LocationDrilldownPage /></ProtectedRoute>} />

@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tantml:tanstack/react-query';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { 
   DollarSign, 
   AlertCircle, 
@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { formatCurrency, formatDate } from '@/lib/utils';
 import { toast } from 'sonner';
+import { useAuthStore } from '@/stores/auth.store';
 import disbursementsService, { DisbursementTransaction } from '@/services/disbursements.service';
 
 type StatusFilter = 'ALL' | 'PENDING' | 'PROCESSING' | 'COMPLETED' | 'FAILED';
@@ -26,9 +27,12 @@ const STATUS_COLORS: Record<string, { bg: string; text: string; icon: any }> = {
 
 export default function DisbursementsPage() {
   const qc = useQueryClient();
+  const { hasPermission } = useAuthStore();
   const [statusFilter, setStatusFilter] = useState<StatusFilter>('ALL');
   const [entityTypeFilter, setEntityTypeFilter] = useState<EntityTypeFilter>('ALL');
   const [expandedId, setExpandedId] = useState<string | null>(null);
+
+  const canRetry = hasPermission('DISBURSEMENTS:RETRY');
 
   // Fetch pending disbursements
   const { data: pendingDisbursements = [], isLoading: loadingPending } = useQuery({
@@ -259,7 +263,7 @@ export default function DisbursementsPage() {
                           >
                             {isExpanded ? 'Hide' : 'Details'}
                           </button>
-                          {disbursement.status === 'FAILED' && (
+                          {disbursement.status === 'FAILED' && canRetry && (
                             <button
                               onClick={() => retryMutation.mutate(disbursement.id)}
                               disabled={retryMutation.isPending}
