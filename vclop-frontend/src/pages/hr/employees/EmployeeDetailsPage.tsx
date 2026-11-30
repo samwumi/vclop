@@ -329,7 +329,12 @@ export function EmployeeDetailsPage() {
       return response.data;
     },
     onSuccess: () => {
+      // Invalidate and refetch user details
       queryClient.invalidateQueries({ queryKey: ['user-details', userId] });
+      
+      // Also refetch immediately to ensure fresh data
+      queryClient.refetchQueries({ queryKey: ['user-details', userId] });
+      
       alert('Bank details updated successfully');
       setShowBankDetailsModal(false);
     },
