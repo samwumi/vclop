@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
 import { Briefcase, Shield, Users as UsersIcon, Plus, Edit, AlertCircle, Send, CheckCircle, Trash2 } from 'lucide-react';
+import { BankSelect } from '@/components/ui/BankSelect';
 import { 
   employmentService, 
   type CreateGuarantorDto,
@@ -30,12 +31,17 @@ export function MyEmploymentPage() {
   const [editingNextOfKin, setEditingNextOfKin] = useState<EmployeeNextOfKin | null>(null);
   const [editingWorkHistory, setEditingWorkHistory] = useState<EmployeeWorkHistory | null>(null);
 
-  const [employmentData, setEmploymentData] = useState<Omit<CreateEmploymentDto, 'salary'>>({
+  const [employmentData, setEmploymentData] = useState<Omit<CreateEmploymentDto, 'salary'> & { 
+    bankAccountNumber?: string;
+    bankCode?: string;
+  }>({
     hireDate: '',
     jobTitle: '',
     departmentId: '',
     branchId: '',
     contractType: 'PERMANENT',
+    bankAccountNumber: '',
+    bankCode: '',
   });
 
   const [guarantorData, setGuarantorData] = useState<CreateGuarantorDto>({
@@ -105,7 +111,29 @@ export function MyEmploymentPage() {
 
   // Create my employment record mutation
   const createMyEmploymentMutation = useMutation({
-    mutationFn: () => employmentService.createMyEmployment(employmentData),
+    mutationFn: async () => {
+      const { bankAccountNumber, bankCode, ...employmentFields } = employmentData;
+      
+      // First create employment record
+      const employment = await employmentService.createMyEmployment(employmentFields);
+      
+      // Then update user bank details if provided
+      if (bankAccountNumber && bankCode) {
+        await fetch(`${import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000'}/users/${user?.id}`, {
+          method: 'PATCH',
+          headers: {
+            'Content-Type': 'application/json',
+            'Authorization': `Bearer ${localStorage.getItem('token')}`,
+          },
+          body: JSON.stringify({
+            bankAccountNumber,
+            bankCode,
+          }),
+        });
+      }
+      
+      return employment;
+    },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['my-current-employment'] });
       queryClient.invalidateQueries({ queryKey: ['my-employment-history'] });
@@ -1247,6 +1275,41 @@ export function MyEmploymentPage() {
                     <option value="TEMPORARY">Temporary</option>
                     <option value="INTERNSHIP">Internship</option>
                   </select>
+                </div>
+              </div>
+
+              {/* Bank Account Details */}
+              <div className="border-t border-gray-200 pt-4 mt-4">
+                <h4 className="text-sm font-semibold text-gray-900 mb-3">Bank Account Details</h4>
+                <p className="text-xs text-gray-600 mb-4">
+                  Required for salary, transport reimbursements, and staff loans
+                </p>
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Account Number <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      value={employmentData.bankAccountNumber || ''}
+                      onChange={(e) => setEmploymentData({ ...employmentData, bankAccountNumber: e.target.value })}
+                      className="input-field"
+                      placeholder="e.g. 0123456789"
+                      maxLength={10}
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Bank <span className="text-red-500">*</span>
+                    </label>
+                    <BankSelect
+                      value={employmentData.bankCode || ''}
+                      onChange={(code) => setEmploymentData({ ...employmentData, bankCode: code })}
+                      required
+                    />
+                    <p className="text-xs text-gray-500 mt-1">Search by typing bank name (e.g., "gtb", "access")</p>
+                  </div>
                 </div>
               </div>
 
