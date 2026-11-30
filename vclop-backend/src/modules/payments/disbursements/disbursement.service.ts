@@ -102,6 +102,36 @@ export class DisbursementService {
       return transaction;
     }
 
+    // IDEMPOTENCY CHECK: If already sent to Paystack, check status instead of re-initiating
+    if (transaction.paystackTransferCode && transaction.paystackReference) {
+      this.logger.log(
+        `Disbursement ${disbursementId} already has Paystack transfer ${transaction.paystackTransferCode}. Checking status...`,
+      );
+      
+      try {
+        const transfer = await this.paystackService.getTransferStatus(
+          transaction.paystackReference,
+        );
+        
+        // Update with current status
+        const updated = await this.prisma.disbursementTransaction.update({
+          where: { id: disbursementId },
+          data: {
+            paystackStatus: transfer.status,
+            status: this.mapPaystackStatusToDisbursementStatus(transfer.status),
+          },
+        });
+        
+        return updated;
+      } catch (error) {
+        this.logger.error(
+          `Failed to check Paystack transfer status for ${transaction.paystackReference}`,
+          error,
+        );
+        // Continue to retry if status check fails
+      }
+    }
+
     try {
       // Update status to PROCESSING
       await this.prisma.disbursementTransaction.update({
@@ -121,8 +151,9 @@ export class DisbursementService {
         },
       );
 
-      // Generate unique reference
-      const reference = `${transaction.entityType.toLowerCase()}_${transaction.entityId}_${Date.now()}`;
+      // Use disbursement ID as reference for idempotency
+      // This ensures retries don't create duplicate payments
+      const reference = `VCLOP_DISB_${disbursementId.replace(/-/g, '').substring(0, 20)}`;
 
       // Initiate transfer
       const transfer = await this.paystackService.initiateTransfer({
