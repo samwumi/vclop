@@ -177,14 +177,6 @@ export function TransportPage() {
     setSelectedIds(newSet);
   };
 
-  const toggleSelectAll = () => {
-    if (selectedIds.size === approvedRequests.length) {
-      setSelectedIds(new Set());
-    } else {
-      setSelectedIds(new Set(approvedRequests.map((r) => r.id)));
-    }
-  };
-
   return (
     <>
       {reviewingId && (
