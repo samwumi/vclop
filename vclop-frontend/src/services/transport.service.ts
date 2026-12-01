@@ -64,4 +64,11 @@ export const transportService = {
     const { data } = await api.patch<ApiResponse<TransportRequest>>(`/transport-requests/${id}/pay`);
     return data.data!;
   },
+
+  async bulkPay(ids: string[]): Promise<{ successful: number; failed: number; errors: Array<{ entityType: string; entityId: string; error: string }> }> {
+    const { data } = await api.post<ApiResponse<{ successful: number; failed: number; errors: Array<{ entityType: string; entityId: string; error: string }> }>>('/disbursements/bulk', {
+      disbursements: ids.map((id) => ({ entityType: 'TRANSPORT', entityId: id })),
+    });
+    return data.data!;
+  },
 };

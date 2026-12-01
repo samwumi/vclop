@@ -127,6 +127,7 @@ export function TransportPage() {
   const [search, setSearch] = useState('');
   const [reviewingId, setReviewingId] = useState<string | null>(null);
   const [showCreatePanel, setShowCreatePanel] = useState(false);
+  const [selectedIds, setSelectedIds] = useState<Set<string>>(new Set());
   const { hasPermission } = useAuthStore();
   const qc = useQueryClient();
 
@@ -145,10 +146,44 @@ export function TransportPage() {
     onError: () => toast.error('Failed to mark as paid'),
   });
 
+  const bulkPayMutation = useMutation({
+    mutationFn: async (ids: string[]) => {
+      const response = await transportService.bulkPay(ids);
+      return response;
+    },
+    onSuccess: (data) => {
+      toast.success(`Bulk payment initiated: ${data.successful} successful, ${data.failed} failed`);
+      setSelectedIds(new Set());
+      qc.invalidateQueries({ queryKey: ['transport-requests'] });
+    },
+    onError: () => toast.error('Bulk payment failed'),
+  });
+
   // IC officers + admin can review; accounting head + admin can pay
   const canReview = hasPermission('transport:approve') || hasPermission('system:admin');
   const canPay    = hasPermission('loan_applications:disburse_head') || hasPermission('system:admin');
-  const canCreate = hasPermission('loan_applications:compliance_review') || hasPermission('system:admin'); // Compliance officers can create
+  const canCreate = hasPermission('loan_applications:compliance_review') || hasPermission('system:admin');
+
+  const approvedRequests = requests.filter((r) => r.status === 'APPROVED');
+  const canBulkPay = canPay && selectedIds.size > 0;
+
+  const toggleSelection = (id: string) => {
+    const newSet = new Set(selectedIds);
+    if (newSet.has(id)) {
+      newSet.delete(id);
+    } else {
+      newSet.add(id);
+    }
+    setSelectedIds(newSet);
+  };
+
+  const toggleSelectAll = () => {
+    if (selectedIds.size === approvedRequests.length) {
+      setSelectedIds(new Set());
+    } else {
+      setSelectedIds(new Set(approvedRequests.map((r) => r.id)));
+    }
+  };
 
   return (
     <>
@@ -174,9 +209,21 @@ export function TransportPage() {
               icon: Plus,
               variant: 'primary' as const,
             },
-          ] : []
+            ...(canBulkPay ? [{
+              label: `Pay Selected (${selectedIds.size})`,
+              onClick: () => bulkPayMutation.mutate(Array.from(selectedIds)),
+              icon: Banknote,
+              variant: 'secondary' as const,
+            }] : []),
+          ] : (canBulkPay ? [{
+              label: `Pay Selected (${selectedIds.size})`,
+              onClick: () => bulkPayMutation.mutate(Array.from(selectedIds)),
+              icon: Banknote,
+              variant: 'secondary' as const,
+            }] : [])
         }
         columns={[
+          ...(canPay && statusFilter === 'APPROVED' ? [{ key: 'select', label: '', width: '40px' }] : []),
           { key: 'officer',   label: 'Requested By' },
           { key: 'purpose',   label: 'Purpose' },
           { key: 'count',     label: '# Customers', width: '110px' },
@@ -205,6 +252,16 @@ export function TransportPage() {
           <>
             {requests.map((req) => (
               <tr key={req.id}>
+                {canPay && statusFilter === 'APPROVED' && req.status === 'APPROVED' && (
+                  <td>
+                    <input
+                      type="checkbox"
+                      checked={selectedIds.has(req.id)}
+                      onChange={() => toggleSelection(req.id)}
+                      className="w-4 h-4 text-brand-600 border-gray-300 rounded focus:ring-brand-500"
+                    />
+                  </td>
+                )}
                 <td className="text-sm text-gray-800">
                   {req.requestedBy ? (
                     <>

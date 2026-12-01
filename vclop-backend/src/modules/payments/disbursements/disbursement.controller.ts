@@ -101,6 +101,21 @@ export class DisbursementController {
   }
 
   /**
+   * Bulk initiate disbursements
+   */
+  @Post('bulk')
+  @HttpCode(HttpStatus.OK)
+  @RequirePermissions('DISBURSEMENTS:RETRY')
+  async bulkInitiate(@Body() dto: { disbursements: Array<{ entityType: DisbursementEntityType; entityId: string }> }) {
+    const results = await this.disbursementService.bulkInitiateDisbursements(dto.disbursements);
+    return {
+      success: true,
+      data: results,
+      message: `Bulk disbursement initiated: ${results.successful} successful, ${results.failed} failed`,
+    };
+  }
+
+  /**
    * Get disbursements for specific entity (e.g., all disbursements for a loan)
    */
   @Get('entity/:entityType/:entityId')

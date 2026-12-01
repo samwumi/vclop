@@ -481,6 +481,95 @@ export class DisbursementService {
   }
 
   /**
+   * Bulk initiate disbursements for multiple entities
+   */
+  async bulkInitiateDisbursements(
+    items: Array<{ entityType: DisbursementEntityType; entityId: string }>,
+  ) {
+    const results = {
+      successful: 0,
+      failed: 0,
+      errors: [] as Array<{ entityType: string; entityId: string; error: string }>,
+    };
+
+    for (const item of items) {
+      try {
+        // Get entity details based on type
+        let recipientId: string;
+        let recipientType: DisbursementRecipientType;
+        let amount: number;
+        let purpose: string;
+
+        if (item.entityType === DisbursementEntityType.TRANSPORT) {
+          const transport = await this.prisma.transportRequest.findUnique({
+            where: { id: item.entityId },
+          });
+
+          if (!transport || transport.status !== 'APPROVED' || !transport.approvedAmount) {
+            throw new Error('Transport request not approved or missing amount');
+          }
+
+          recipientId = transport.requestedById;
+          recipientType = DisbursementRecipientType.EMPLOYEE;
+          amount = Number(transport.approvedAmount);
+          purpose = transport.purpose || 'Transport allowance';
+        } else if (item.entityType === DisbursementEntityType.LOAN) {
+          const loan = await this.prisma.loanApplication.findUnique({
+            where: { id: item.entityId },
+          });
+
+          if (!loan || loan.status !== 'APPROVED' || !loan.approvedAmount) {
+            throw new Error('Loan not approved or missing amount');
+          }
+
+          recipientId = loan.customerId;
+          recipientType = DisbursementRecipientType.CUSTOMER;
+          amount = Number(loan.approvedAmount);
+          purpose = `Loan disbursement - ${loan.id}`;
+        } else {
+          throw new Error(`Unsupported entity type: ${item.entityType}`);
+        }
+
+        // Check if disbursement already exists
+        const existing = await this.prisma.disbursementTransaction.findFirst({
+          where: {
+            entityType: item.entityType,
+            entityId: item.entityId,
+          },
+        });
+
+        if (existing) {
+          throw new Error('Disbursement already exists');
+        }
+
+        // Initiate disbursement
+        await this.initiateDisbursement({
+          entityType: item.entityType,
+          entityId: item.entityId,
+          recipientType,
+          recipientId,
+          amount,
+          purpose,
+        });
+
+        results.successful++;
+        this.logger.log(`Bulk disbursement successful: ${item.entityType} ${item.entityId}`);
+      } catch (error) {
+        results.failed++;
+        const errorMessage = error instanceof Error ? error.message : 'Unknown error';
+        results.errors.push({
+          entityType: item.entityType,
+          entityId: item.entityId,
+          error: errorMessage,
+        });
+        this.logger.error(`Bulk disbursement failed: ${item.entityType} ${item.entityId}`, error);
+      }
+    }
+
+    return results;
+  }
+
+  /**
    * List all disbursements with optional filters
    */
   async listDisbursements(status?: string, entityType?: DisbursementEntityType) {
