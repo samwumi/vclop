@@ -214,7 +214,7 @@ export function TransportPage() {
             }] : [])
         }
         columns={[
-          ...(canPay && statusFilter === 'APPROVED' ? [{ key: 'select', label: '', width: '40px' }] : []),
+          ...(canPay ? [{ key: 'select', label: '', width: '40px' }] : []),
           { key: 'officer',   label: 'Requested By' },
           { key: 'purpose',   label: 'Purpose' },
           { key: 'count',     label: '# Customers', width: '110px' },
@@ -243,7 +243,7 @@ export function TransportPage() {
           <>
             {requests.map((req) => (
               <tr key={req.id}>
-                {canPay && statusFilter === 'APPROVED' && req.status === 'APPROVED' && (
+                {canPay && req.status === 'APPROVED' && (
                   <td>
                     <input
                       type="checkbox"
@@ -252,6 +252,9 @@ export function TransportPage() {
                       className="w-4 h-4 text-brand-600 border-gray-300 rounded focus:ring-brand-500"
                     />
                   </td>
+                )}
+                {canPay && req.status !== 'APPROVED' && (
+                  <td></td>
                 )}
                 <td className="text-sm text-gray-800">
                   {req.requestedBy ? (
