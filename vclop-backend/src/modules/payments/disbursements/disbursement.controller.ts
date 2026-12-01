@@ -86,6 +86,21 @@ export class DisbursementController {
   }
 
   /**
+   * Manually sync disbursement status from Paystack
+   */
+  @Post(':id/sync')
+  @HttpCode(HttpStatus.OK)
+  @RequirePermissions('DISBURSEMENTS:RETRY')
+  async syncStatus(@Param('id') id: string) {
+    const disbursement = await this.disbursementService.syncDisbursementStatus(id);
+    return {
+      success: true,
+      data: disbursement,
+      message: 'Disbursement status synced from Paystack',
+    };
+  }
+
+  /**
    * Get disbursements for specific entity (e.g., all disbursements for a loan)
    */
   @Get('entity/:entityType/:entityId')

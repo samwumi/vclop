@@ -431,6 +431,56 @@ export class DisbursementService {
   }
 
   /**
+   * Manually sync disbursement status from Paystack
+   */
+  async syncDisbursementStatus(disbursementId: string) {
+    const transaction = await this.prisma.disbursementTransaction.findUnique({
+      where: { id: disbursementId },
+    });
+
+    if (!transaction) {
+      throw new NotFoundException('Disbursement not found');
+    }
+
+    if (!transaction.paystackTransferCode) {
+      throw new HttpException(
+        'No Paystack transfer code found for this disbursement',
+        HttpStatus.BAD_REQUEST,
+      );
+    }
+
+    this.logger.log(`Syncing status for disbursement ${disbursementId} from Paystack`);
+
+    // Fetch transfer status from Paystack
+    const transferStatus = await this.paystackService.verifyTransfer(transaction.paystackTransferCode);
+    
+    // Map Paystack status to our status
+    const newStatus = this.mapPaystackStatusToDisbursementStatus(transferStatus.status);
+
+    // Update transaction
+    const updated = await this.prisma.disbursementTransaction.update({
+      where: { id: disbursementId },
+      data: {
+        status: newStatus,
+        paystackStatus: transferStatus.status,
+        completedAt: newStatus === DisbursementStatus.SUCCESS ? new Date() : transaction.completedAt,
+        failureReason: transferStatus.status === 'failed' ? transferStatus.reason : transaction.failureReason,
+      },
+    });
+
+    // Update related entity status
+    await this.updateEntityDisbursementStatus(
+      transaction.entityType,
+      transaction.entityId,
+      transaction.id,
+      newStatus,
+    );
+
+    this.logger.log(`Synced disbursement ${disbursementId} to status: ${newStatus}`);
+    return updated;
+  }
+
+  /**
    * List all disbursements with optional filters
    */
   async listDisbursements(status?: string, entityType?: DisbursementEntityType) {

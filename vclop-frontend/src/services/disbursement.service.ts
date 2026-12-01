@@ -51,4 +51,9 @@ export const disbursementService = {
     const { data } = await api.post<ApiResponse<DisbursementTransaction>>(`/disbursements/${id}/retry`);
     return data.data!;
   },
+
+  async sync(id: string): Promise<DisbursementTransaction> {
+    const { data } = await api.post<ApiResponse<DisbursementTransaction>>(`/disbursements/${id}/sync`);
+    return data.data!;
+  },
 };

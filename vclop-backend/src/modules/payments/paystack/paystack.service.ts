@@ -248,6 +248,30 @@ export class PaystackService {
   }
 
   /**
+   * Verify transfer by transfer code
+   */
+  async verifyTransfer(transferCode: string): Promise<PaystackTransfer> {
+    try {
+      const response = await this.client.get(`/transfer/${transferCode}`);
+
+      if (!response.data.status) {
+        throw new HttpException(
+          'Failed to verify transfer',
+          HttpStatus.BAD_GATEWAY,
+        );
+      }
+
+      return response.data.data;
+    } catch (error) {
+      this.logger.error('Failed to verify transfer', error);
+      throw new HttpException(
+        'Failed to verify transfer from Paystack',
+        HttpStatus.BAD_GATEWAY,
+      );
+    }
+  }
+
+  /**
    * List transfers with pagination
    */
   async listTransfers(params?: {

@@ -70,6 +70,18 @@ export function DisbursementsPage() {
     },
   });
 
+  const syncMutation = useMutation({
+    mutationFn: disbursementService.sync,
+    onSuccess: () => {
+      toast.success('Disbursement status synced');
+      qc.invalidateQueries({ queryKey: ['disbursements'] });
+    },
+    onError: (e: { response?: { data?: { message?: string } } }) => {
+      const message = e?.response?.data?.message || 'Failed to sync disbursement';
+      toast.error(message);
+    },
+  });
+
   const canRetry = hasPermission('DISBURSEMENTS:RETRY') || hasPermission('system:admin');
 
   // Ensure disbursements is always an array
@@ -175,25 +187,37 @@ export function DisbursementsPage() {
               </td>
               <td className="text-xs text-gray-500">{formatDate(d.createdAt)}</td>
               <td>
-                {canRetry && d.status === 'FAILED' && (
-                  <button
-                    onClick={() => retryMutation.mutate(d.id)}
-                    disabled={retryMutation.isPending}
-                    className="btn-secondary btn-sm gap-1 disabled:opacity-50"
-                    title="Retry disbursement"
-                  >
-                    <RefreshCw className="w-3.5 h-3.5" /> Retry
-                  </button>
-                )}
-                {d.status === 'SUCCESS' && (
-                  <CheckCircle2 className="w-4 h-4 text-green-500 mx-auto" />
-                )}
-                {d.status === 'PENDING' && (
-                  <Clock className="w-4 h-4 text-yellow-500 mx-auto" />
-                )}
-                {d.status === 'PROCESSING' && (
-                  <Clock className="w-4 h-4 text-blue-500 mx-auto animate-pulse" />
-                )}
+                <div className="flex gap-1">
+                  {canRetry && d.status === 'FAILED' && (
+                    <button
+                      onClick={() => retryMutation.mutate(d.id)}
+                      disabled={retryMutation.isPending}
+                      className="btn-secondary btn-sm gap-1 disabled:opacity-50"
+                      title="Retry disbursement"
+                    >
+                      <RefreshCw className="w-3.5 h-3.5" /> Retry
+                    </button>
+                  )}
+                  {canRetry && d.status === 'PROCESSING' && d.paystackTransferCode && (
+                    <button
+                      onClick={() => syncMutation.mutate(d.id)}
+                      disabled={syncMutation.isPending}
+                      className="btn-primary btn-sm gap-1 disabled:opacity-50"
+                      title="Sync status from Paystack"
+                    >
+                      <RefreshCw className="w-3.5 h-3.5" /> Sync
+                    </button>
+                  )}
+                  {d.status === 'SUCCESS' && (
+                    <CheckCircle2 className="w-4 h-4 text-green-500 mx-auto" />
+                  )}
+                  {d.status === 'PENDING' && (
+                    <Clock className="w-4 h-4 text-yellow-500 mx-auto" />
+                  )}
+                  {d.status === 'PROCESSING' && !d.paystackTransferCode && (
+                    <Clock className="w-4 h-4 text-blue-500 mx-auto animate-pulse" />
+                  )}
+                </div>
               </td>
             </tr>
           ))}
