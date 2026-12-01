@@ -164,7 +164,6 @@ export function TransportPage() {
   const canPay    = hasPermission('loan_applications:disburse_head') || hasPermission('system:admin');
   const canCreate = hasPermission('loan_applications:compliance_review') || hasPermission('system:admin');
 
-  const approvedRequests = requests.filter((r) => r.status === 'APPROVED');
   const canBulkPay = canPay && selectedIds.size > 0;
 
   const toggleSelection = (id: string) => {
