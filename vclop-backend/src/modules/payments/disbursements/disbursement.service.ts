@@ -464,7 +464,7 @@ export class DisbursementService {
         status: newStatus,
         paystackStatus: transferStatus.status,
         completedAt: newStatus === DisbursementStatus.SUCCESS ? new Date() : transaction.completedAt,
-        failureReason: transferStatus.status === 'failed' ? transferStatus.reason : transaction.failureReason,
+        failureReason: transferStatus.status === 'failed' ? (transferStatus.failure_reason || transferStatus.reason) : transaction.failureReason,
       },
     });
 

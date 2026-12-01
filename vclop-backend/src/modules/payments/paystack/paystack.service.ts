@@ -49,10 +49,12 @@ export interface PaystackTransferData {
 export interface PaystackTransfer {
   transfer_code: string;
   reference: string;
-  status: 'pending' | 'success' | 'failed' | 'reversed';
+  status: 'pending' | 'success' | 'failed' | 'reversed' | 'otp';
   amount: number;
   currency: string;
   recipient: string;
+  reason?: string;
+  failure_reason?: string;
   created_at: string;
   updated_at: string;
 }
