@@ -28,11 +28,7 @@ export class DisbursementController {
     @Query('status') status?: string,
     @Query('entityType') entityType?: DisbursementEntityType,
   ) {
-    const disbursements = await this.disbursementService.listDisbursements(status, entityType);
-    return {
-      success: true,
-      data: disbursements,
-    };
+    return this.disbursementService.listDisbursements(status, entityType);
   }
 
   /**
