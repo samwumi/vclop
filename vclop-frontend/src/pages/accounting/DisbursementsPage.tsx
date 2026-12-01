@@ -1,12 +1,13 @@
 import { useState } from 'react';
-import { useQuery, useMutation, useQueryClient } from '@tantml:react-query';
-import { Banknote, RefreshCw, AlertCircle, CheckCircle2, Clock, XCircle } from 'lucide-react';
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { Banknote, RefreshCw, CheckCircle2, Clock } from 'lucide-react';
 import { toast } from 'sonner';
 import { ModulePage } from '@/components/ui/ModulePage';
 import { Badge } from '@/components/ui/Badge';
 import { useAuthStore } from '@/stores/auth.store';
 import { formatDate } from '@/lib/utils';
-import { disbursementService, type DisbursementTransaction } from '@/services/disbursement.service';
+import { disbursementService } from '@/services/disbursement.service';
+import type { DisbursementTransaction } from '@/services/disbursement.service';
 
 const STATUS_VARIANT: Record<string, 'green' | 'red' | 'yellow' | 'blue' | 'gray'> = {
   PENDING: 'yellow',
@@ -54,7 +55,7 @@ export function DisbursementsPage() {
   const { data: disbursements = [], isLoading } = useQuery({
     queryKey: ['disbursements', statusFilter, entityTypeFilter],
     queryFn: () => disbursementService.list(statusFilter || undefined, entityTypeFilter || undefined),
-    placeholderData: (prev) => prev,
+    placeholderData: (prev: DisbursementTransaction[] | undefined) => prev,
   });
 
   const retryMutation = useMutation({
@@ -63,7 +64,7 @@ export function DisbursementsPage() {
       toast.success('Disbursement retry initiated');
       qc.invalidateQueries({ queryKey: ['disbursements'] });
     },
-    onError: (e: any) => {
+    onError: (e: { response?: { data?: { message?: string } } }) => {
       const message = e?.response?.data?.message || 'Failed to retry disbursement';
       toast.error(message);
     },
@@ -71,7 +72,7 @@ export function DisbursementsPage() {
 
   const canRetry = hasPermission('DISBURSEMENTS:RETRY') || hasPermission('system:admin');
 
-  const filtered = disbursements.filter((d) => {
+  const filtered = disbursements.filter((d: DisbursementTransaction) => {
     if (!search) return true;
     const s = search.toLowerCase();
     return (
@@ -133,7 +134,7 @@ export function DisbursementsPage() {
       }
       rows={
         <>
-          {filtered.map((d) => (
+          {filtered.map((d: DisbursementTransaction) => (
             <tr key={d.id}>
               <td>
                 <div className="text-sm font-medium text-gray-800">{d.recipientName}</div>
