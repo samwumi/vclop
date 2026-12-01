@@ -39,7 +39,7 @@ export const disbursementService = {
     const { data } = await api.get<ApiResponse<DisbursementTransaction[]>>(
       `/disbursements?${params.toString()}`
     );
-    return data.data!;
+    return data.data || [];
   },
 
   async getById(id: string): Promise<DisbursementTransaction> {

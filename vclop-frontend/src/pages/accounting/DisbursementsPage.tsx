@@ -72,7 +72,10 @@ export function DisbursementsPage() {
 
   const canRetry = hasPermission('DISBURSEMENTS:RETRY') || hasPermission('system:admin');
 
-  const filtered = disbursements.filter((d: DisbursementTransaction) => {
+  // Ensure disbursements is always an array
+  const disbursementsArray = Array.isArray(disbursements) ? disbursements : [];
+
+  const filtered = disbursementsArray.filter((d: DisbursementTransaction) => {
     if (!search) return true;
     const s = search.toLowerCase();
     return (
