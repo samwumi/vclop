@@ -20,6 +20,22 @@ export class DisbursementController {
   constructor(private readonly disbursementService: DisbursementService) {}
 
   /**
+   * Get all disbursements with optional filters
+   */
+  @Get()
+  @RequirePermissions('DISBURSEMENTS:VIEW')
+  async list(
+    @Query('status') status?: string,
+    @Query('entityType') entityType?: DisbursementEntityType,
+  ) {
+    const disbursements = await this.disbursementService.listDisbursements(status, entityType);
+    return {
+      success: true,
+      data: disbursements,
+    };
+  }
+
+  /**
    * Get all pending disbursements (admin)
    */
   @Get('pending')

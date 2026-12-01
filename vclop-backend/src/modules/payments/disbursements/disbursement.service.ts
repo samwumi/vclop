@@ -431,6 +431,27 @@ export class DisbursementService {
   }
 
   /**
+   * List all disbursements with optional filters
+   */
+  async listDisbursements(status?: string, entityType?: DisbursementEntityType) {
+    const where: any = {};
+    
+    if (status) {
+      where.status = status as DisbursementStatus;
+    }
+    
+    if (entityType) {
+      where.entityType = entityType;
+    }
+    
+    return this.prisma.disbursementTransaction.findMany({
+      where,
+      orderBy: { createdAt: 'desc' },
+      take: 200,
+    });
+  }
+
+  /**
    * Get pending disbursements
    */
   async getPendingDisbursements(entityType?: DisbursementEntityType) {
