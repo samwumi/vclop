@@ -518,13 +518,13 @@ export class DisbursementService {
             where: { id: item.entityId },
           });
 
-          if (!loan || loan.status !== 'APPROVED' || !loan.requestedAmount) {
+          if (!loan || loan.status !== 'APPROVED' || !loan.amount) {
             throw new Error('Loan not approved or missing amount');
           }
 
           recipientId = loan.customerId;
           recipientType = DisbursementRecipientType.CUSTOMER;
-          amount = Number(loan.requestedAmount);
+          amount = Number(loan.amount);
           purpose = `Loan disbursement - ${loan.id}`;
         } else {
           throw new Error(`Unsupported entity type: ${item.entityType}`);
