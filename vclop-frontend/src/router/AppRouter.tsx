@@ -27,7 +27,7 @@ import { CompliancePage } from '@/pages/compliance/CompliancePage';
 import { CollectionsPage } from '@/pages/collections/CollectionsPage';
 import { AccountingPage } from '@/pages/accounting/AccountingPage';
 import { ReconciliationPage } from '@/pages/accounting/ReconciliationPage';
-import DisbursementsPage from '@/pages/accounting/disbursements/DisbursementsPage';
+import { DisbursementsPage } from '@/pages/accounting/DisbursementsPage';
 import { ReportsPage } from '@/pages/reports/ReportsPage';
 
 // Phase 2 — customers
