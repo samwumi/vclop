@@ -77,13 +77,13 @@ export function LandingPage() {
   );
 
   return (
-    <div className="min-h-screen bg-white">
+    <div className="min-h-screen bg-gradient-to-br from-slate-50 via-white to-blue-50">
       {/* Navigation */}
-      <nav className="bg-white border-b border-gray-100 sticky top-0 z-50 shadow-sm">
+      <nav className="bg-white/80 backdrop-blur-xl border-b border-gray-100 sticky top-0 z-50 shadow-sm">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="flex justify-between items-center h-20">
+          <div className="flex justify-between items-center h-16 sm:h-20">
             <Logo />
-            <div className="hidden lg:flex items-center gap-8">
+            <div className="hidden lg:flex items-center gap-6 xl:gap-8">
               <a href="#home" className="text-sm font-semibold text-gray-700 hover:text-emerald-600 transition-colors">Home</a>
               <a href="#loans" className="text-sm font-semibold text-gray-700 hover:text-emerald-600 transition-colors">Our Loans</a>
               <a href="#how-it-works" className="text-sm font-semibold text-gray-700 hover:text-emerald-600 transition-colors">How It Works</a>
@@ -91,19 +91,19 @@ export function LandingPage() {
               <a href="#faqs" className="text-sm font-semibold text-gray-700 hover:text-emerald-600 transition-colors">FAQs</a>
               <a href="#contact" className="text-sm font-semibold text-gray-700 hover:text-emerald-600 transition-colors">Contact</a>
             </div>
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-2 sm:gap-4">
               <button
                 onClick={() => navigate('/login')}
-                className="px-6 py-2 text-sm font-semibold text-gray-700 hover:text-emerald-600 transition-colors"
+                className="px-3 sm:px-6 py-2 text-xs sm:text-sm font-semibold text-gray-700 hover:text-emerald-600 transition-colors"
               >
                 Login
               </button>
               <button
                 onClick={() => navigate('/login')}
-                className="px-6 py-2.5 bg-emerald-600 text-white rounded-lg font-semibold text-sm hover:bg-emerald-700 transition-all shadow-sm hover:shadow-md flex items-center gap-2"
+                className="px-3 sm:px-6 py-2 sm:py-2.5 bg-emerald-600 text-white rounded-lg font-semibold text-xs sm:text-sm hover:bg-emerald-700 transition-all shadow-sm hover:shadow-md flex items-center gap-1 sm:gap-2"
               >
-                Apply Now
-                <ArrowRight className="w-4 h-4" />
+                <span>Apply</span>
+                <ArrowRight className="w-3 h-3 sm:w-4 sm:h-4" />
               </button>
             </div>
           </div>
@@ -111,49 +111,60 @@ export function LandingPage() {
       </nav>
 
       {/* Hero Section */}
-      <section id="home" className="bg-gradient-to-r from-blue-900 via-blue-800 to-blue-900 text-white py-20 relative overflow-hidden">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="grid lg:grid-cols-2 gap-12 items-center">
+      <section id="home" className="relative overflow-hidden">
+        {/* Premium Background */}
+        <div className="absolute inset-0 bg-gradient-to-br from-blue-900 via-blue-800 to-indigo-900">
+          {/* Animated gradient orbs */}
+          <div className="absolute top-0 -left-4 w-72 h-72 bg-purple-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob"></div>
+          <div className="absolute top-0 -right-4 w-72 h-72 bg-yellow-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-2000"></div>
+          <div className="absolute -bottom-8 left-20 w-72 h-72 bg-pink-500 rounded-full mix-blend-multiply filter blur-3xl opacity-20 animate-blob animation-delay-4000"></div>
+          
+          {/* Grid pattern overlay */}
+          <div className="absolute inset-0 bg-grid-white/[0.05] bg-[size:20px_20px]"></div>
+        </div>
+
+        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-16 sm:py-20 lg:py-24 relative">
+          <div className="grid lg:grid-cols-2 gap-8 lg:gap-12 items-center">
             {/* Left Content */}
-            <div>
-              <h1 className="text-5xl lg:text-6xl font-bold mb-6 leading-tight">
+            <div className="text-white">
+              <h1 className="text-4xl sm:text-5xl lg:text-6xl xl:text-7xl font-bold mb-4 sm:mb-6 leading-tight">
                 Capital That Moves<br />
                 Your Business <span className="text-emerald-400">Forward.</span>
               </h1>
-              <p className="text-xl text-blue-100 mb-8 leading-relaxed">
+              <p className="text-base sm:text-lg lg:text-xl text-blue-100 mb-6 sm:mb-8 leading-relaxed">
                 Get flexible, collateral-free financing designed to help your small or medium-sized business grow.
               </p>
               
               {/* Features */}
-              <div className="grid grid-cols-3 gap-4 mb-8">
-                <div className="flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-lg px-4 py-3">
-                  <Check className="w-5 h-5 text-emerald-400 flex-shrink-0" />
-                  <span className="text-sm font-medium">No Collateral Required</span>
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 sm:gap-4 mb-6 sm:mb-8">
+                <div className="flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-lg px-3 sm:px-4 py-2 sm:py-3">
+                  <Check className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-400 flex-shrink-0" />
+                  <span className="text-xs sm:text-sm font-medium">No Collateral Required</span>
                 </div>
-                <div className="flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-lg px-4 py-3">
-                  <Calendar className="w-5 h-5 text-emerald-400 flex-shrink-0" />
-                  <span className="text-sm font-medium">Flexible Repayment</span>
+                <div className="flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-lg px-3 sm:px-4 py-2 sm:py-3">
+                  <Calendar className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-400 flex-shrink-0" />
+                  <span className="text-xs sm:text-sm font-medium">Flexible Repayment</span>
                 </div>
-                <div className="flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-lg px-4 py-3">
-                  <TrendingUp className="w-5 h-5 text-emerald-400 flex-shrink-0" />
-                  <span className="text-sm font-medium">Support Business Growth</span>
+                <div className="flex items-center gap-2 bg-white/10 backdrop-blur-sm rounded-lg px-3 sm:px-4 py-2 sm:py-3">
+                  <TrendingUp className="w-4 h-4 sm:w-5 sm:h-5 text-emerald-400 flex-shrink-0" />
+                  <span className="text-xs sm:text-sm font-medium">Support Business Growth</span>
                 </div>
               </div>
 
               {/* CTA Buttons */}
-              <div className="flex flex-col sm:flex-row gap-4">
+              <div className="flex flex-col sm:flex-row gap-3 sm:gap-4">
                 <button
                   onClick={() => navigate('/login')}
-                  className="px-8 py-4 bg-emerald-600 text-white rounded-lg font-bold text-lg hover:bg-emerald-700 transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-2"
+                  className="w-full sm:w-auto px-6 sm:px-8 py-3 sm:py-4 bg-emerald-600 text-white rounded-lg font-bold text-base sm:text-lg hover:bg-emerald-700 transition-all shadow-lg hover:shadow-xl flex items-center justify-center gap-2"
                 >
                   Apply for a Business Loan
-                  <ArrowRight className="w-5 h-5" />
+                  <ArrowRight className="w-4 h-4 sm:w-5 sm:h-5" />
                 </button>
                 <button
                   onClick={() => document.getElementById('calculator')?.scrollIntoView({ behavior: 'smooth' })}
-                  className="px-8 py-4 bg-white/10 backdrop-blur-sm border border-white/30 text-white rounded-lg font-bold text-lg hover:bg-white/20 transition-all flex items-center justify-center gap-2"
+                  className="w-full sm:w-auto px-6 sm:px-8 py-3 sm:py-4 bg-white/10 backdrop-blur-sm border border-white/30 text-white rounded-lg font-bold text-base sm:text-lg hover:bg-white/20 transition-all flex items-center justify-center gap-2"
                 >
-                  <Calculator className="w-5 h-5" />
+                  <Calculator className="w-4 h-4 sm:w-5 sm:h-5" />
                   Calculate Your Loan
                 </button>
               </div>
@@ -161,8 +172,8 @@ export function LandingPage() {
 
             {/* Right Image Placeholder */}
             <div className="hidden lg:block">
-              <div className="bg-gradient-to-br from-emerald-500/20 to-blue-500/20 rounded-3xl p-8 backdrop-blur-sm border border-white/10">
-                <div className="bg-white/10 rounded-2xl aspect-[4/3] flex items-center justify-center">
+              <div className="bg-gradient-to-br from-emerald-500/20 to-blue-500/20 rounded-3xl p-8 backdrop-blur-sm border border-white/10 shadow-2xl">
+                <div className="bg-white/10 rounded-2xl aspect-[4/3] flex items-center justify-center backdrop-blur-sm">
                   <div className="text-center">
                     <div className="text-6xl mb-4">👩🏾‍💼</div>
                     <p className="text-lg font-semibold text-white/90">Grow Your<br/>Business Today</p>
@@ -175,27 +186,27 @@ export function LandingPage() {
       </section>
 
       {/* Calculator Section */}
-      <section id="calculator" className="py-16 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-emerald-50 to-teal-50 -mt-20 relative z-10">
+      <section id="calculator" className="py-12 sm:py-16 px-4 sm:px-6 lg:px-8 bg-gradient-to-br from-emerald-50 via-teal-50 to-blue-50 -mt-16 sm:-mt-20 relative z-10">
         <div className="max-w-7xl mx-auto">
-          <div className="bg-white rounded-3xl shadow-2xl p-8 lg:p-12">
-            <div className="text-center mb-8">
-              <div className="inline-block px-4 py-2 bg-emerald-100 text-emerald-700 rounded-full text-sm font-bold mb-4">
+          <div className="bg-white/80 backdrop-blur-xl rounded-2xl sm:rounded-3xl shadow-2xl p-6 sm:p-8 lg:p-12 border border-gray-100">
+            <div className="text-center mb-6 sm:mb-8">
+              <div className="inline-block px-3 sm:px-4 py-1.5 sm:py-2 bg-emerald-100 text-emerald-700 rounded-full text-xs sm:text-sm font-bold mb-3 sm:mb-4">
                 LOAN CALCULATOR
               </div>
-              <h2 className="text-3xl lg:text-4xl font-bold text-gray-900 mb-2">
+              <h2 className="text-2xl sm:text-3xl lg:text-4xl font-bold text-gray-900 mb-2">
                 Calculate your business loan
               </h2>
-              <p className="text-gray-600">See your estimated repayment before you apply.</p>
+              <p className="text-sm sm:text-base text-gray-600">See your estimated repayment before you apply.</p>
             </div>
 
-            <div className="grid lg:grid-cols-2 gap-12">
+            <div className="grid lg:grid-cols-2 gap-8 lg:gap-12">
               {/* Input Section */}
-              <div className="space-y-8">
+              <div className="space-y-6 sm:space-y-8">
                 <div>
-                  <label className="block text-sm font-bold text-gray-700 mb-4">
+                  <label className="block text-sm font-bold text-gray-700 mb-3 sm:mb-4">
                     How much do you need?
                   </label>
-                  <div className="text-4xl font-bold text-emerald-600 mb-4">
+                  <div className="text-3xl sm:text-4xl font-bold text-emerald-600 mb-3 sm:mb-4">
                     ₦{loanAmount.toLocaleString()}
                   </div>
                   <input
@@ -207,20 +218,20 @@ export function LandingPage() {
                     step="50000"
                     className="w-full h-2 bg-emerald-100 rounded-lg appearance-none cursor-pointer accent-emerald-600"
                   />
-                  <div className="flex justify-between text-sm text-gray-500 mt-2">
+                  <div className="flex justify-between text-xs sm:text-sm text-gray-500 mt-2">
                     <span>₦50,000</span>
                     <span>₦10,000,000</span>
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-sm font-bold text-gray-700 mb-4">
+                  <label className="block text-sm font-bold text-gray-700 mb-3 sm:mb-4">
                     Repayment Frequency
                   </label>
-                  <div className="flex gap-4">
+                  <div className="grid grid-cols-2 gap-3 sm:gap-4">
                     <button
                       onClick={() => setRepaymentFrequency('daily')}
-                      className={`flex-1 py-3 px-6 rounded-xl font-semibold transition-all ${
+                      className={`py-2.5 sm:py-3 px-4 sm:px-6 rounded-xl font-semibold text-sm sm:text-base transition-all ${
                         repaymentFrequency === 'daily'
                           ? 'bg-emerald-600 text-white shadow-lg'
                           : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
@@ -230,7 +241,7 @@ export function LandingPage() {
                     </button>
                     <button
                       onClick={() => setRepaymentFrequency('weekly')}
-                      className={`flex-1 py-3 px-6 rounded-xl font-semibold transition-all ${
+                      className={`py-2.5 sm:py-3 px-4 sm:px-6 rounded-xl font-semibold text-sm sm:text-base transition-all ${
                         repaymentFrequency === 'weekly'
                           ? 'bg-emerald-600 text-white shadow-lg'
                           : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
@@ -242,13 +253,13 @@ export function LandingPage() {
                 </div>
 
                 <div>
-                  <label className="block text-sm font-bold text-gray-700 mb-4">
+                  <label className="block text-sm font-bold text-gray-700 mb-3 sm:mb-4">
                     Repayment Period
                   </label>
                   <select
                     value={repaymentPeriod}
                     onChange={(e) => setRepaymentPeriod(Number(e.target.value))}
-                    className="w-full py-3 px-6 border-2 border-gray-200 rounded-xl font-semibold focus:border-emerald-500 focus:outline-none"
+                    className="w-full py-2.5 sm:py-3 px-4 sm:px-6 border-2 border-gray-200 rounded-xl font-semibold text-sm sm:text-base focus:border-emerald-500 focus:outline-none"
                   >
                     <option value={30}>30 Days</option>
                     <option value={60}>60 Days</option>
@@ -258,8 +269,12 @@ export function LandingPage() {
               </div>
 
               {/* Results Section */}
-              <div className="bg-gradient-to-br from-emerald-600 to-teal-700 rounded-2xl p-8 text-white">
-                <h3 className="text-xl font-bold mb-6">Estimated Repayment</h3>
+              <div className="bg-gradient-to-br from-emerald-600 to-teal-700 rounded-2xl p-6 sm:p-8 text-white relative overflow-hidden">
+                {/* Decorative pattern */}
+                <div className="absolute inset-0 bg-grid-white/[0.05] bg-[size:20px_20px]"></div>
+                
+                <div className="relative">
+                  <h3 className="text-lg sm:text-xl font-bold mb-4 sm:mb-6">Estimated Repayment</h3>
                 
                 <div className="space-y-6">
                   <div>
