@@ -276,35 +276,36 @@ export function LandingPage() {
                 <div className="relative">
                   <h3 className="text-lg sm:text-xl font-bold mb-4 sm:mb-6">Estimated Repayment</h3>
                 
-                <div className="space-y-6">
-                  <div>
-                    <div className="text-sm opacity-90 mb-1">Principal</div>
-                    <div className="text-2xl font-bold">₦{loan.principal.toLocaleString()}</div>
+                  <div className="space-y-6">
+                    <div>
+                      <div className="text-sm opacity-90 mb-1">Principal</div>
+                      <div className="text-2xl font-bold">₦{loan.principal.toLocaleString()}</div>
+                    </div>
+
+                    <div>
+                      <div className="text-sm opacity-90 mb-1">Interest</div>
+                      <div className="text-2xl font-bold">₦{loan.interest.toLocaleString()}</div>
+                    </div>
+
+                    <div className="border-t border-white/20 pt-6">
+                      <div className="text-sm opacity-90 mb-1">Installments</div>
+                      <div className="text-xl mb-2">{repaymentPeriod} x {loan.frequency}</div>
+                    </div>
+
+                    <div className="bg-white/10 backdrop-blur-sm rounded-xl p-6">
+                      <div className="text-sm opacity-90 mb-2">Total Repayment</div>
+                      <div className="text-5xl font-bold">₦{loan.total.toLocaleString()}</div>
+                    </div>
                   </div>
 
-                  <div>
-                    <div className="text-sm opacity-90 mb-1">Interest</div>
-                    <div className="text-2xl font-bold">₦{loan.interest.toLocaleString()}</div>
-                  </div>
-
-                  <div className="border-t border-white/20 pt-6">
-                    <div className="text-sm opacity-90 mb-1">Installments</div>
-                    <div className="text-xl mb-2">{repaymentPeriod} x {loan.frequency}</div>
-                  </div>
-
-                  <div className="bg-white/10 backdrop-blur-sm rounded-xl p-6">
-                    <div className="text-sm opacity-90 mb-2">Total Repayment</div>
-                    <div className="text-5xl font-bold">₦{loan.total.toLocaleString()}</div>
-                  </div>
+                  <button
+                    onClick={() => navigate('/login')}
+                    className="w-full mt-8 py-4 bg-white text-emerald-700 font-bold text-lg rounded-xl hover:shadow-xl transition-all flex items-center justify-center gap-2"
+                  >
+                    Apply Now
+                    <ArrowRight className="w-5 h-5" />
+                  </button>
                 </div>
-
-                <button
-                  onClick={() => navigate('/login')}
-                  className="w-full mt-8 py-4 bg-white text-emerald-700 font-bold text-lg rounded-xl hover:shadow-xl transition-all flex items-center justify-center gap-2"
-                >
-                  Apply Now
-                  <ArrowRight className="w-5 h-5" />
-                </button>
               </div>
             </div>
           </div>
