@@ -68,15 +68,15 @@ export function LandingPage() {
 
   const Logo = () => (
     <div className="flex items-center gap-2">
-      <div className="w-10 h-10 bg-gradient-to-br from-emerald-500 to-teal-600 rounded flex items-center justify-center">
-        <svg width="24" height="24" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-          <path d="M12 6 L16 12 L12 12 L8 12 Z" fill="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
-          <path d="M6 13 Q12 11 18 13" stroke="white" strokeWidth="1.2" fill="none" strokeLinecap="round"/>
+      <div className="w-8 h-8 bg-gradient-to-br from-blue-600 to-blue-800 rounded flex items-center justify-center relative overflow-hidden">
+        <svg width="32" height="32" viewBox="0 0 32 32" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M16 9 L22 16 L16 16 L10 16 Z" fill="white" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"/>
+          <path d="M8 17.5 Q16 15 24 17.5" stroke="white" strokeWidth="1.2" fill="none" strokeLinecap="round"/>
         </svg>
       </div>
       <div>
-        <span className="text-xl font-bold text-gray-900">Vertical</span>
-        <span className="text-xl font-bold text-emerald-600">Capital</span>
+        <span className="text-xl font-bold text-gray-900">Vertical Capital</span>
+        <span className="text-xs text-gray-500 block -mt-1">Lending Company</span>
       </div>
     </div>
   );
