@@ -1,14 +1,11 @@
 import { useNavigate } from 'react-router-dom';
 import { 
   ArrowRight, 
-  Check,
   Clock,
   Shield,
-  Zap,
   TrendingUp,
   Phone,
   Mail,
-  Calendar,
   Users,
   CheckCircle2,
   Calculator,
