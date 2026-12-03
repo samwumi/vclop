@@ -9,6 +9,10 @@ export const branchesService = {
     const { data } = await api.get<ApiResponse<{ data: Branch[] }>>(`/branches?${p}`);
     return data.data!;
   },
+  async listLocations() {
+    const { data } = await api.get<ApiResponse<Branch[]>>('/branches/locations');
+    return data.data!;
+  },
   async get(id: string) {
     const { data } = await api.get<ApiResponse<Branch>>(`/branches/${id}`);
     return data.data!;

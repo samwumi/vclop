@@ -104,10 +104,10 @@ export function MyEmploymentPage() {
 
   // Fetch branches for create form
   const { data: branchesData } = useQuery({
-    queryKey: ['branches'],
-    queryFn: () => branchesService.list(),
+    queryKey: ['branches-locations'],
+    queryFn: () => branchesService.listLocations(),
   });
-  const branches = Array.isArray(branchesData) ? branchesData : (branchesData?.data || []);
+  const branches = Array.isArray(branchesData) ? branchesData : [];
 
   // Create my employment record mutation
   const createMyEmploymentMutation = useMutation({
