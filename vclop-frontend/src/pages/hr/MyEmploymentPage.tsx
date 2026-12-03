@@ -445,33 +445,55 @@ export function MyEmploymentPage() {
 
       {/* Submit Button */}
       {canSubmit && (
-        <div className="bg-brand-50 border-l-4 border-brand-500 p-4 sm:p-6 rounded-lg mb-4 sm:mb-6">
-          <div className="flex flex-col lg:flex-row lg:items-start lg:justify-between gap-4">
-            <div className="flex-1">
-              <h3 className="text-base sm:text-lg font-semibold text-brand-900 mb-2 flex items-center gap-2">
-                <CheckCircle className="w-4 h-4 sm:w-5 sm:h-5" />
-                Ready to Submit
-              </h3>
-              <p className="text-sm sm:text-base text-brand-800 mb-3">
-                Your employment data is complete. Submit it for HR review to activate your account features.
-              </p>
-              <ul className="text-xs sm:text-sm text-brand-700 space-y-1 mb-4 lg:mb-0">
-                <li>✓ Employment details filled</li>
-                <li>✓ {guarantors.length} guarantor(s) added</li>
-                <li>✓ {nextOfKin.length} next of kin added</li>
-              </ul>
+        <div className="bg-gradient-to-r from-brand-50 to-brand-100 border border-brand-200 rounded-xl shadow-sm p-4 sm:p-6 mb-4 sm:mb-6">
+          <div className="flex flex-col gap-4">
+            <div className="flex items-start gap-3">
+              <div className="flex-shrink-0 w-10 h-10 sm:w-12 sm:h-12 bg-brand-500 rounded-full flex items-center justify-center">
+                <CheckCircle className="w-5 h-5 sm:w-6 sm:h-6 text-white" />
+              </div>
+              <div className="flex-1 min-w-0">
+                <h3 className="text-base sm:text-lg font-bold text-brand-900 mb-2">
+                  Ready to Submit for Review
+                </h3>
+                <p className="text-sm sm:text-base text-brand-800 mb-3">
+                  Your employment profile is complete! Submit it for HR review to unlock full platform access.
+                </p>
+                <div className="flex flex-wrap gap-2 sm:gap-3 text-xs sm:text-sm">
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white rounded-full text-brand-700 font-medium border border-brand-200">
+                    <CheckCircle className="w-3.5 h-3.5" />
+                    Employment details
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white rounded-full text-brand-700 font-medium border border-brand-200">
+                    <CheckCircle className="w-3.5 h-3.5" />
+                    {guarantors.length} Guarantor{guarantors.length > 1 ? 's' : ''}
+                  </span>
+                  <span className="inline-flex items-center gap-1.5 px-3 py-1.5 bg-white rounded-full text-brand-700 font-medium border border-brand-200">
+                    <CheckCircle className="w-3.5 h-3.5" />
+                    {nextOfKin.length} Next of kin
+                  </span>
+                </div>
+              </div>
             </div>
             <button
               onClick={() => {
-                if (confirm('Submit your employment data for HR review? You won\'t be able to edit it until HR reviews it.')) {
+                if (confirm('Submit your employment data for HR review?\n\nOnce submitted, you won\'t be able to make changes until HR completes their review.')) {
                   submitMutation.mutate();
                 }
               }}
               disabled={submitMutation.isPending}
-              className="btn-primary flex items-center justify-center gap-2 text-sm sm:text-base w-full lg:w-auto"
+              className="btn-primary text-sm sm:text-base py-3 sm:py-3.5 px-6 shadow-lg hover:shadow-xl transition-all duration-200 flex items-center justify-center gap-2 font-semibold w-full sm:w-auto sm:self-end"
             >
-              <Send className="w-4 h-4" />
-              {submitMutation.isPending ? 'Submitting...' : 'Submit for Review'}
+              {submitMutation.isPending ? (
+                <>
+                  <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                  Submitting...
+                </>
+              ) : (
+                <>
+                  <Send className="w-4 h-4 sm:w-5 sm:h-5" />
+                  Submit for HR Review
+                </>
+              )}
             </button>
           </div>
         </div>
@@ -1179,14 +1201,15 @@ export function MyEmploymentPage() {
 
       {/* Create Employment Modal */}
       {showCreateEmploymentModal && (
-        <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50 p-4">
-          <div className="bg-white rounded-lg max-w-2xl w-full max-h-[90vh] overflow-y-auto">
-            <div className="p-6 border-b">
-              <h3 className="text-xl font-semibold">Create Your Employment Record</h3>
-              <p className="text-sm text-gray-600 mt-1">
-                Fill in your employment details. HR will review and approve your submission.
-              </p>
+        <div className="fixed inset-0 bg-black bg-opacity-60 flex items-center justify-center z-50 p-4">
+          <div className="bg-white rounded-xl max-w-3xl w-full max-h-[90vh] overflow-hidden shadow-2xl">
+            {/* Header */}
+            <div className="bg-gradient-to-r from-brand-500 to-brand-600 p-6">
+              <h3 className="text-xl sm:text-2xl font-bold text-white">Create Employment Record</h3>
+              <p className="text-brand-50 text-sm mt-1">Fill in your employment details to get started</p>
             </div>
+
+            {/* Form */}
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -1200,95 +1223,110 @@ export function MyEmploymentPage() {
                 }
                 createMyEmploymentMutation.mutate();
               }}
-              className="p-6 space-y-4"
+              className="p-6 space-y-6 overflow-y-auto max-h-[calc(90vh-180px)]"
             >
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Hire Date <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    type="date"
-                    value={employmentData.hireDate}
-                    onChange={(e) => setEmploymentData({ ...employmentData, hireDate: e.target.value })}
-                    className="input-field"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Job Title <span className="text-red-500">*</span>
-                  </label>
-                  <input
-                    type="text"
-                    value={employmentData.jobTitle}
-                    onChange={(e) => setEmploymentData({ ...employmentData, jobTitle: e.target.value })}
-                    className="input-field"
-                    placeholder="e.g. Loan Officer"
-                    required
-                  />
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Department <span className="text-red-500">*</span>
-                  </label>
-                  <select
-                    value={employmentData.departmentId}
-                    onChange={(e) => setEmploymentData({ ...employmentData, departmentId: e.target.value })}
-                    className="input-field"
-                    required
-                  >
-                    <option value="">Select Department</option>
-                    {departments.map((dept: any) => (
-                      <option key={dept.id} value={dept.id}>
-                        {dept.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Branch <span className="text-red-500">*</span>
-                  </label>
-                  <select
-                    value={employmentData.branchId}
-                    onChange={(e) => setEmploymentData({ ...employmentData, branchId: e.target.value })}
-                    className="input-field"
-                    required
-                  >
-                    <option value="">Select Branch</option>
-                    {branches.map((branch: any) => (
-                      <option key={branch.id} value={branch.id}>
-                        {branch.name}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div>
-                  <label className="block text-sm font-medium text-gray-700 mb-2">
-                    Contract Type <span className="text-red-500">*</span>
-                  </label>
-                  <select
-                    value={employmentData.contractType}
-                    onChange={(e) => setEmploymentData({ ...employmentData, contractType: e.target.value as any })}
-                    className="input-field"
-                    required
-                  >
-                    <option value="PERMANENT">Permanent</option>
-                    <option value="CONTRACT">Contract</option>
-                    <option value="TEMPORARY">Temporary</option>
-                    <option value="INTERNSHIP">Internship</option>
-                  </select>
+              {/* Employment Details Section */}
+              <div>
+                <h4 className="text-base sm:text-lg font-semibold text-gray-900 mb-4 pb-2 border-b border-gray-200">
+                  Employment Information
+                </h4>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Hire Date <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="date"
+                      value={employmentData.hireDate}
+                      onChange={(e) => setEmploymentData({ ...employmentData, hireDate: e.target.value })}
+                      className="input-field"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Job Title <span className="text-red-500">*</span>
+                    </label>
+                    <input
+                      type="text"
+                      value={employmentData.jobTitle}
+                      onChange={(e) => setEmploymentData({ ...employmentData, jobTitle: e.target.value })}
+                      className="input-field"
+                      placeholder="e.g. Loan Officer"
+                      required
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Department <span className="text-red-500">*</span>
+                    </label>
+                    <select
+                      value={employmentData.departmentId}
+                      onChange={(e) => setEmploymentData({ ...employmentData, departmentId: e.target.value })}
+                      className="input-field"
+                      required
+                    >
+                      <option value="">Select Department</option>
+                      {departments.map((dept: any) => (
+                        <option key={dept.id} value={dept.id}>
+                          {dept.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Branch <span className="text-red-500">*</span>
+                    </label>
+                    <select
+                      value={employmentData.branchId}
+                      onChange={(e) => setEmploymentData({ ...employmentData, branchId: e.target.value })}
+                      className="input-field"
+                      required
+                    >
+                      <option value="">Select Branch</option>
+                      {branches.map((branch: any) => (
+                        <option key={branch.id} value={branch.id}>
+                          {branch.name}
+                        </option>
+                      ))}
+                    </select>
+                  </div>
+                  <div className="sm:col-span-2">
+                    <label className="block text-sm font-medium text-gray-700 mb-2">
+                      Contract Type <span className="text-red-500">*</span>
+                    </label>
+                    <select
+                      value={employmentData.contractType}
+                      onChange={(e) => setEmploymentData({ ...employmentData, contractType: e.target.value as any })}
+                      className="input-field"
+                      required
+                    >
+                      <option value="PERMANENT">Permanent</option>
+                      <option value="CONTRACT">Contract</option>
+                      <option value="TEMPORARY">Temporary</option>
+                      <option value="INTERNSHIP">Internship</option>
+                    </select>
+                  </div>
                 </div>
               </div>
 
-              {/* Bank Account Details */}
-              <div className="border-t border-gray-200 pt-4 mt-4">
-                <h4 className="text-sm font-semibold text-gray-900 mb-3">Bank Account Details</h4>
-                <p className="text-xs text-gray-600 mb-4">
-                  Required for salary, transport reimbursements, and staff loans
-                </p>
-                <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+              {/* Bank Account Details Section */}
+              <div className="bg-gradient-to-br from-blue-50 to-indigo-50 rounded-lg p-4 sm:p-5 border border-blue-200">
+                <div className="flex items-start gap-3 mb-4">
+                  <div className="flex-shrink-0 w-8 h-8 bg-blue-500 rounded-full flex items-center justify-center">
+                    <svg className="w-5 h-5 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+                    </svg>
+                  </div>
+                  <div className="flex-1">
+                    <h4 className="text-base font-semibold text-gray-900 mb-1">Bank Account Details</h4>
+                    <p className="text-xs sm:text-sm text-gray-600">
+                      Required for salary payments, transport reimbursements, and staff loans
+                    </p>
+                  </div>
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   <div>
                     <label className="block text-sm font-medium text-gray-700 mb-2">
                       Account Number <span className="text-red-500">*</span>
@@ -1297,7 +1335,7 @@ export function MyEmploymentPage() {
                       type="text"
                       value={employmentData.bankAccountNumber || ''}
                       onChange={(e) => setEmploymentData({ ...employmentData, bankAccountNumber: e.target.value })}
-                      className="input-field"
+                      className="input-field bg-white"
                       placeholder="e.g. 0123456789"
                       maxLength={10}
                       required
@@ -1311,19 +1349,29 @@ export function MyEmploymentPage() {
                       value={employmentData.bankCode || ''}
                       onChange={(code) => setEmploymentData({ ...employmentData, bankCode: code })}
                     />
-                    <p className="text-xs text-gray-500 mt-1">Search by typing bank name (e.g., "gtb", "access")</p>
+                    <p className="text-xs text-gray-500 mt-1.5">Search by typing bank name (e.g., "gtb", "access")</p>
                   </div>
                 </div>
               </div>
 
-              <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
-                <p className="text-sm text-blue-800">
-                  <strong>Note:</strong> After creating your employment record, you'll need to add guarantors and next of kin, 
-                  then submit for HR review. Your salary will be set by HR.
-                </p>
+              {/* Info Box */}
+              <div className="bg-amber-50 border-l-4 border-amber-400 rounded-r-lg p-4">
+                <div className="flex items-start gap-3">
+                  <svg className="w-5 h-5 text-amber-500 flex-shrink-0 mt-0.5" fill="currentColor" viewBox="0 0 20 20">
+                    <path fillRule="evenodd" d="M18 10a8 8 0 11-16 0 8 8 0 0116 0zm-7-4a1 1 0 11-2 0 1 1 0 012 0zM9 9a1 1 0 000 2v3a1 1 0 001 1h1a1 1 0 100-2v-3a1 1 0 00-1-1H9z" clipRule="evenodd" />
+                  </svg>
+                  <div>
+                    <p className="text-sm font-medium text-amber-900 mb-1">Next Steps</p>
+                    <p className="text-xs sm:text-sm text-amber-800">
+                      After creating your employment record, you'll need to add <strong>guarantors</strong> and <strong>next of kin</strong>, 
+                      then submit everything for HR review. Your salary will be set by HR.
+                    </p>
+                  </div>
+                </div>
               </div>
 
-              <div className="flex items-center gap-3 justify-end pt-4">
+              {/* Action Buttons */}
+              <div className="flex flex-col-reverse sm:flex-row items-stretch sm:items-center gap-3 pt-4 border-t border-gray-200">
                 <button
                   type="button"
                   onClick={() => {
@@ -1336,16 +1384,23 @@ export function MyEmploymentPage() {
                       contractType: 'PERMANENT',
                     });
                   }}
-                  className="btn-secondary"
+                  className="btn-ghost flex-1 sm:flex-initial py-2.5 sm:py-2"
                 >
                   Cancel
                 </button>
                 <button
                   type="submit"
                   disabled={createMyEmploymentMutation.isPending}
-                  className="btn-primary"
+                  className="btn-primary flex-1 sm:flex-initial py-2.5 sm:py-2 font-semibold shadow-lg hover:shadow-xl transition-all duration-200"
                 >
-                  {createMyEmploymentMutation.isPending ? 'Creating...' : 'Create Employment Record'}
+                  {createMyEmploymentMutation.isPending ? (
+                    <span className="flex items-center justify-center gap-2">
+                      <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin"></div>
+                      Creating...
+                    </span>
+                  ) : (
+                    'Create Employment Record'
+                  )}
                 </button>
               </div>
             </form>
