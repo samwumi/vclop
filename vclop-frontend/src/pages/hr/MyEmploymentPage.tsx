@@ -521,30 +521,30 @@ export function MyEmploymentPage() {
 
       {/* No Employment Record */}
       {!currentEmployment && !isLoading && (
-        <div className="bg-brand-50 border-l-4 border-brand-500 p-6 rounded-lg mb-6">
-          <div className="flex items-start justify-between gap-4">
-            <div className="flex items-start gap-4 flex-1">
-              <AlertCircle className="w-6 h-6 text-brand-600 flex-shrink-0 mt-1" />
-              <div className="flex-1">
-                <h2 className="text-lg font-semibold text-brand-900 mb-2">
+        <div className="bg-brand-50 border-l-4 border-brand-500 p-4 sm:p-6 rounded-lg mb-6">
+          <div className="flex flex-col gap-4">
+            <div className="flex items-start gap-3 sm:gap-4">
+              <AlertCircle className="w-5 h-5 sm:w-6 sm:h-6 text-brand-600 flex-shrink-0 mt-1" />
+              <div className="flex-1 min-w-0">
+                <h2 className="text-base sm:text-lg font-semibold text-brand-900 mb-2">
                   Create Your Employment Record
                 </h2>
-                <p className="text-brand-800 mb-4">
+                <p className="text-sm sm:text-base text-brand-800 mb-3 sm:mb-4">
                   You need to create your employment record to access:
                 </p>
-                <ul className="list-disc list-inside text-brand-800 mb-4 space-y-1">
+                <ul className="list-disc list-inside text-sm sm:text-base text-brand-800 mb-3 sm:mb-4 space-y-1">
                   <li>Staff loan applications</li>
                   <li>Leave management</li>
                   <li>Salary and benefits information</li>
                 </ul>
-                <p className="text-sm text-brand-700">
+                <p className="text-xs sm:text-sm text-brand-700">
                   Click the button to get started. HR will review and approve your submission.
                 </p>
               </div>
             </div>
             <button
               onClick={() => setShowCreateEmploymentModal(true)}
-              className="btn-primary flex items-center gap-2 whitespace-nowrap"
+              className="btn-primary flex items-center justify-center gap-2 w-full sm:w-auto sm:self-start text-sm sm:text-base"
             >
               <Plus className="w-4 h-4" />
               Create Employment Record
