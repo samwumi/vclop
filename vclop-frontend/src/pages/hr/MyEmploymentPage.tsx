@@ -91,7 +91,7 @@ export function MyEmploymentPage() {
   const { data: departmentsResponse } = useQuery({
     queryKey: ['departments'],
     queryFn: async () => {
-      const response = await fetch(`${import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000'}/departments`, {
+      const response = await fetch(`${import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000'}/api/v1/departments/list`, {
         headers: {
           'Authorization': `Bearer ${localStorage.getItem('token')}`,
         },
@@ -119,7 +119,7 @@ export function MyEmploymentPage() {
       
       // Then update user bank details if provided
       if (bankAccountNumber && bankCode) {
-        await fetch(`${import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000'}/users/${user?.id}`, {
+        await fetch(`${import.meta.env.VITE_API_BASE_URL || 'http://localhost:3000'}/api/v1/users/${user?.id}`, {
           method: 'PATCH',
           headers: {
             'Content-Type': 'application/json',
