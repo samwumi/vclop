@@ -27,7 +27,7 @@ export function AccountingPage() {
   // ── Loans ─────────────────────────────────────────────────────────────────
   const loansQuery = useQuery({
     queryKey: ['accounting-disbursements', { page, search }],
-    queryFn: () => loansService.list({ page, limit: 25, search, status: 'APPROVED' }),
+    queryFn: () => loansService.list({ page, limit: 25, search, status: 'APPROVED,DISBURSED' }),
     placeholderData: (prev) => prev,
     enabled: tab === 'loans',
   });
@@ -118,12 +118,14 @@ export function AccountingPage() {
           search={search}
           onSearchChange={(v) => { setSearch(v); setPage(1); }}
           columns={[
-            { key: 'ref',      label: 'Application #' },
-            { key: 'customer', label: 'Customer' },
-            { key: 'product',  label: 'Product' },
-            { key: 'amount',   label: 'Amount',   width: '150px' },
-            { key: 'approved', label: 'Approved', width: '130px' },
-            { key: 'action',   label: '',         width: '190px' },
+            { key: 'ref',       label: 'Application #' },
+            { key: 'customer',  label: 'Customer' },
+            { key: 'branch',    label: 'Branch' },
+            { key: 'product',   label: 'Product' },
+            { key: 'amount',    label: 'Amount',   width: '150px' },
+            { key: 'status',    label: 'Status',   width: '120px' },
+            { key: 'approved',  label: 'Approved', width: '130px' },
+            { key: 'action',    label: '',         width: '190px' },
           ]}
           rows={
             <>
@@ -133,8 +135,14 @@ export function AccountingPage() {
                   <td className="text-sm font-medium text-gray-800">
                     {application.customer ? `${application.customer.firstName} ${application.customer.lastName}` : '—'}
                   </td>
+                  <td className="text-sm text-gray-600">{application.branch?.name ?? '—'}</td>
                   <td className="text-sm text-gray-600">{application.loanProduct?.name ?? '—'}</td>
                   <td className="font-medium">₦{Number(application.amount).toLocaleString()}</td>
+                  <td>
+                    <Badge variant={application.status === 'DISBURSED' ? 'green' : 'blue'}>
+                      {application.status}
+                    </Badge>
+                  </td>
                   <td className="text-xs text-gray-500">{formatDate(application.reviewedAt)}</td>
                   <td className="flex gap-2 py-2">
                     <button
@@ -143,7 +151,7 @@ export function AccountingPage() {
                     >
                       <Eye className="w-3.5 h-3.5" /> View
                     </button>
-                    {canDisburse && (
+                    {canDisburse && application.status === 'APPROVED' && (
                       <button
                         onClick={() => disburseMutation.mutate(application.id)}
                         disabled={disburseMutation.isPending}
@@ -151,6 +159,11 @@ export function AccountingPage() {
                       >
                         <Send className="w-3.5 h-3.5" /> Disburse
                       </button>
+                    )}
+                    {application.status === 'DISBURSED' && (
+                      <span className="text-xs text-emerald-600 font-semibold flex items-center gap-1">
+                        <CheckCircle2 className="w-3.5 h-3.5" /> Disbursed
+                      </span>
                     )}
                   </td>
                 </tr>
