@@ -27,7 +27,7 @@ export function AccountingPage() {
   // ── Loans ─────────────────────────────────────────────────────────────────
   const loansQuery = useQuery({
     queryKey: ['accounting-disbursements', { page, search }],
-    queryFn: () => loansService.list({ page, limit: 25, search, status: 'APPROVED,DISBURSED' }),
+    queryFn: () => loansService.list({ page, limit: 25, search, status: 'APPROVED,DISBURSED' as any }),
     placeholderData: (prev) => prev,
     enabled: tab === 'loans',
   });
@@ -120,7 +120,6 @@ export function AccountingPage() {
           columns={[
             { key: 'ref',       label: 'Application #' },
             { key: 'customer',  label: 'Customer' },
-            { key: 'branch',    label: 'Branch' },
             { key: 'product',   label: 'Product' },
             { key: 'amount',    label: 'Amount',   width: '150px' },
             { key: 'status',    label: 'Status',   width: '120px' },
@@ -135,7 +134,6 @@ export function AccountingPage() {
                   <td className="text-sm font-medium text-gray-800">
                     {application.customer ? `${application.customer.firstName} ${application.customer.lastName}` : '—'}
                   </td>
-                  <td className="text-sm text-gray-600">{application.branch?.name ?? '—'}</td>
                   <td className="text-sm text-gray-600">{application.loanProduct?.name ?? '—'}</td>
                   <td className="font-medium">₦{Number(application.amount).toLocaleString()}</td>
                   <td>
