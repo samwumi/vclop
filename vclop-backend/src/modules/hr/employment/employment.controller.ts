@@ -65,7 +65,7 @@ export class EmploymentController {
   ) {
     // Allow users to view their own current employment, or require employees:read permission
     const isOwnData = req.user.id === userId;
-    const hasPermission = req.user.permissions?.has?.('employees:read') || req.user.permissions?.has?.('system:admin') || (Array.isArray(req.user.permissions) && (req.user.permissions.includes('employees:read') || req.user.permissions.includes('system:admin')));
+    const hasPermission = this.hasPermissionOrAdmin(req, 'employees:read');
     
     if (!isOwnData && !hasPermission) {
       throw new ForbiddenException('Insufficient permissions to view this employment history');
@@ -213,7 +213,7 @@ export class EmploymentController {
     // Users can view their own guarantors, HR can view anyone's
     const employment = await this.employmentService.getEmploymentPeriodById(employmentPeriodId);
     const isOwnData = employment && req.user.id === employment.userId;
-    const hasPermission = Array.isArray(req.user.permissions) && req.user.permissions.includes('employees:read');
+    const hasPermission = this.hasPermissionOrAdmin(req, 'employees:read');
     
     if (!isOwnData && !hasPermission) {
       throw new ForbiddenException('Insufficient permissions to view this employment history');
@@ -240,7 +240,7 @@ export class EmploymentController {
     // Users can add guarantors to their own employment, HR can add to anyone's
     const employment = await this.employmentService.getEmploymentPeriodById(employmentPeriodId);
     const isOwnData = employment && req.user.id === employment.userId;
-    const hasPermission = Array.isArray(req.user.permissions) && req.user.permissions.includes('employees:create');
+    const hasPermission = this.hasPermissionOrAdmin(req, 'employees:create');
     
     if (!isOwnData && !hasPermission) {
       throw new ForbiddenException('Insufficient permissions to view this employment history');
@@ -271,7 +271,7 @@ export class EmploymentController {
     const guarantor = await this.employmentService.getGuarantorById(guarantorId);
     if (guarantor && guarantor.employmentPeriod) {
       const isOwnData = req.user.id === (guarantor.employmentPeriod as any).userId;
-      const hasPermission = Array.isArray(req.user.permissions) && req.user.permissions.includes('employees:update');
+      const hasPermission = this.hasPermissionOrAdmin(req, 'employees:update');
       
       if (!isOwnData && !hasPermission) {
         throw new Error('Insufficient permissions');
@@ -290,7 +290,7 @@ export class EmploymentController {
     // Users can view their own next of kin, HR can view anyone's
     const employment = await this.employmentService.getEmploymentPeriodById(employmentPeriodId);
     const isOwnData = employment && req.user.id === employment.userId;
-    const hasPermission = Array.isArray(req.user.permissions) && req.user.permissions.includes('employees:read');
+    const hasPermission = this.hasPermissionOrAdmin(req, 'employees:read');
     
     if (!isOwnData && !hasPermission) {
       throw new ForbiddenException('Insufficient permissions to view this employment history');
@@ -317,7 +317,7 @@ export class EmploymentController {
     // Users can add next of kin to their own employment, HR can add to anyone's
     const employment = await this.employmentService.getEmploymentPeriodById(employmentPeriodId);
     const isOwnData = employment && req.user.id === employment.userId;
-    const hasPermission = Array.isArray(req.user.permissions) && req.user.permissions.includes('employees:create');
+    const hasPermission = this.hasPermissionOrAdmin(req, 'employees:create');
     
     if (!isOwnData && !hasPermission) {
       throw new ForbiddenException('Insufficient permissions to view this employment history');
@@ -348,7 +348,7 @@ export class EmploymentController {
     const nextOfKin = await this.employmentService.getNextOfKinById(nextOfKinId);
     if (nextOfKin && nextOfKin.employmentPeriod) {
       const isOwnData = req.user.id === (nextOfKin.employmentPeriod as any).userId;
-      const hasPermission = Array.isArray(req.user.permissions) && req.user.permissions.includes('employees:update');
+      const hasPermission = this.hasPermissionOrAdmin(req, 'employees:update');
       
       if (!isOwnData && !hasPermission) {
         throw new Error('Insufficient permissions');
@@ -434,7 +434,7 @@ export class EmploymentController {
 
     // Employee can see their own work history, or HR with permission
     const isOwnRecord = req.user.id === userId;
-    const hasPermission = Array.isArray(req.user.permissions) && req.user.permissions.includes('hr.employment_periods.read');
+    const hasPermission = this.hasPermissionOrAdmin(req, 'hr.employment_periods.read');
     
     if (!isOwnRecord && !hasPermission) {
       throw new ForbiddenException('Not authorized to view this work history');
