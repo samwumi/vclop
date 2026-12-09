@@ -22,6 +22,26 @@ import { RequirePermissions } from '../../../common/decorators/require-permissio
 export class EmploymentController {
   constructor(private readonly employmentService: EmploymentService) {}
 
+  /**
+   * Check if user has a specific permission or system:admin
+   */
+  private hasPermissionOrAdmin(req: any, permissionCode: string): boolean {
+    const perms = req.user.permissions;
+    if (!perms) return false;
+    
+    // Check if permissions is a Set
+    if (perms.has) {
+      return perms.has('system:admin') || perms.has(permissionCode);
+    }
+    
+    // Check if permissions is an Array
+    if (Array.isArray(perms)) {
+      return perms.includes('system:admin') || perms.includes(permissionCode);
+    }
+    
+    return false;
+  }
+
   @Get(':id/employment-history')
   async getEmploymentHistory(
     @Param('id') userId: string,
@@ -29,7 +49,7 @@ export class EmploymentController {
   ) {
     // Allow users to view their own employment history, or require employees:read permission
     const isOwnData = req.user.id === userId;
-    const hasPermission = Array.isArray(req.user.permissions) && req.user.permissions.includes('employees:read');
+    const hasPermission = this.hasPermissionOrAdmin(req, 'employees:read');
     
     if (!isOwnData && !hasPermission) {
       throw new ForbiddenException('Insufficient permissions to view this employment history');
@@ -45,7 +65,7 @@ export class EmploymentController {
   ) {
     // Allow users to view their own current employment, or require employees:read permission
     const isOwnData = req.user.id === userId;
-    const hasPermission = Array.isArray(req.user.permissions) && req.user.permissions.includes('employees:read');
+    const hasPermission = req.user.permissions?.has?.('employees:read') || req.user.permissions?.has?.('system:admin') || (Array.isArray(req.user.permissions) && (req.user.permissions.includes('employees:read') || req.user.permissions.includes('system:admin')));
     
     if (!isOwnData && !hasPermission) {
       throw new ForbiddenException('Insufficient permissions to view this employment history');
