@@ -131,8 +131,7 @@ export function LocationPermissionsModal({ userId, userName, onClose }: Props) {
         {/* Info banner */}
         <div className="px-6 py-3 bg-blue-50 border-b border-blue-100">
           <p className="text-xs text-blue-700">
-            💡 Grant this user access to view loan applications from specific branches. If no locations are assigned, the
-            user can see all branches (admin access).
+            💡 Grant this user access to view loan applications from specific branches. Location permissions control which customers and loans the user can see based on branch assignment.
           </p>
         </div>
 
@@ -145,8 +144,24 @@ export function LocationPermissionsModal({ userId, userName, onClose }: Props) {
               {/* Grant new permissions */}
               <div className="border border-gray-200 rounded-lg p-4">
                 <h4 className="text-sm font-semibold text-gray-700 mb-3">Grant Access to New Locations</h4>
+                
+                {/* Debug info */}
+                <div className="mb-3 p-2 bg-gray-50 rounded text-xs text-gray-600">
+                  <p>Total branches available: {branches.length}</p>
+                  <p>Already assigned: {activePermissions.length}</p>
+                  <p>Can add: {availableBranches.length}</p>
+                </div>
+
                 {availableBranches.length === 0 ? (
-                  <p className="text-sm text-gray-500">All active branches have already been assigned.</p>
+                  <div className="text-sm space-y-2">
+                    {branches.length === 0 ? (
+                      <p className="text-amber-600">⚠️ No branches found. Please check your connection or contact support.</p>
+                    ) : activePermissions.length === branches.length ? (
+                      <p className="text-gray-500">✓ All active branches have already been assigned to this user.</p>
+                    ) : (
+                      <p className="text-gray-500">All available branches have been assigned.</p>
+                    )}
+                  </div>
                 ) : (
                   <div className="space-y-3">
                     <div className="max-h-40 overflow-y-auto border border-gray-200 rounded p-3 space-y-2">
