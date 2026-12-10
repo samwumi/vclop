@@ -10,7 +10,7 @@ interface Branch {
   id: string;
   code: string;
   name: string;
-  isActive: boolean;
+  isActive?: boolean; // Optional - backend locations endpoint doesn't include this
 }
 
 interface LocationPermission {
@@ -92,9 +92,10 @@ export function LocationPermissionsModal({ userId, userName, onClose }: Props) {
   // Get active permissions (not revoked)
   const activePermissions = permissions.filter((p) => p.canViewLoans && !p.revokedAt);
 
-  // Get available branches (not already granted or revoked)
+  // Get available branches (not already granted and not revoked)
+  // Backend /branches/locations already filters for active branches
   const availableBranches = branches.filter(
-    (b) => b.isActive && !permissions.some((p) => p.branchId === b.id && p.canViewLoans && !p.revokedAt)
+    (b) => !permissions.some((p) => p.branchId === b.id && p.canViewLoans && !p.revokedAt)
   );
 
   const handleGrant = () => {
