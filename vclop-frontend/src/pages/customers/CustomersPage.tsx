@@ -8,7 +8,8 @@ import { usersService } from '@/services/users.service';
 import { ModulePage } from '@/components/ui/ModulePage';
 import { Badge } from '@/components/ui/Badge';
 import { useAuthStore } from '@/stores/auth.store';
-import { formatDate, initials } from '@/lib/utils';
+import { formatDate } from '@/lib/utils';
+import { getCustomerAvatar } from '@/lib/avatar';
 import type { Customer } from '@/types/domain.types';
 
 const STATUS_BADGE: Record<string, { label: string; variant: 'green' | 'red' | 'yellow' | 'blue' | 'gray' }> = {
@@ -135,9 +136,11 @@ export function CustomersPage() {
               <tr key={c.id} className="cursor-pointer" onClick={() => navigate(`/customers/${c.id}`)}>
                 <td>
                   <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-full bg-brand-100 text-brand-700 text-xs font-semibold flex items-center justify-center flex-shrink-0">
-                      {initials(c.firstName, c.lastName)}
-                    </div>
+                    <img 
+                      src={getCustomerAvatar(c.firstName, c.lastName)} 
+                      alt={`${c.firstName} ${c.lastName}`}
+                      className="w-8 h-8 rounded-full flex-shrink-0 bg-gray-100"
+                    />
                     <div>
                       <p className="text-sm font-medium text-gray-800">{c.firstName} {c.lastName}</p>
                       <p className="text-xs text-gray-400 font-mono">{c.customerNumber}</p>

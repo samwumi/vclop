@@ -12,12 +12,13 @@ import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
 import { Badge } from '@/components/ui/Badge';
 import { PageLoader } from '@/components/ui/LoadingScreen';
 import { useAuthStore } from '@/stores/auth.store';
-import { formatDate, initials } from '@/lib/utils';
+import { formatDate } from '@/lib/utils';
 import { CustomerDocumentsTab } from './tabs/CustomerDocumentsTab';
 import { CustomerTimelineTab } from './tabs/CustomerTimelineTab';
 import { CustomerLoansTab } from './tabs/CustomerLoansTab';
 import { CustomerAdditionalDetailsTab } from './tabs/CustomerAdditionalDetailsTab';
 import { CustomerFieldVerificationTab } from './tabs/CustomerFieldVerificationTab';
+import { getCustomerAvatar } from '@/lib/avatar';
 import type { Customer, Customer360, CustomerStatus } from '@/types/domain.types';
 
 const STATUS_BADGE: Record<string, { label: string; variant: 'green' | 'red' | 'yellow' | 'blue' | 'gray' }> = {
@@ -120,9 +121,11 @@ export function Customer360Page() {
           <div className="flex flex-col sm:flex-row items-start gap-4">
 
             {/* Avatar */}
-            <div className="w-16 h-16 rounded-2xl bg-brand-100 text-brand-700 text-xl font-bold flex items-center justify-center flex-shrink-0">
-              {initials(c.firstName, c.lastName)}
-            </div>
+            <img 
+              src={getCustomerAvatar(c.firstName, c.lastName)} 
+              alt={`${c.firstName} ${c.lastName}`}
+              className="w-16 h-16 rounded-2xl flex-shrink-0 bg-gray-100"
+            />
 
             {/* Name + contact + KYC progress */}
             <div className="flex-1 min-w-0">
