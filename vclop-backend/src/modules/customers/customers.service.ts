@@ -1,7 +1,8 @@
-import { Injectable } from '@nestjs/common';
+import { Injectable, Logger } from '@nestjs/common';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { AuditAction, CustomerStatus } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
+import { StorageService } from '../storage/storage.service';
 import { PaginationDto } from '../../common/dto/pagination.dto';
 import { paginate } from '../../common/utils/pagination.util';
 import { PaginatedResult } from '../../common/interfaces/api-response.interface';
@@ -19,8 +20,11 @@ const ELIGIBLE_STATUSES: CustomerStatus[] = [CustomerStatus.ELIGIBLE];
 
 @Injectable()
 export class CustomersService {
+  private readonly logger = new Logger(CustomersService.name);
+
   constructor(
     private readonly prisma: PrismaService,
+    private readonly storage: StorageService,
     private readonly events: EventEmitter2,
     private readonly formSubmissions: FormSubmissionsService,
     private readonly encryption: EncryptionService,
