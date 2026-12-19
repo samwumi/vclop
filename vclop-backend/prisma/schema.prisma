@@ -679,6 +679,7 @@ model Customer {
   bankCode                         String?            @db.VarChar(10)
   residentialAddress               String?            @db.VarChar(500)
   businessAddress                  String?            @db.VarChar(500)
+  photoPath                        String?            @db.VarChar(500) // Customer profile photo
   gpsLat                           Float?
   gpsLng                           Float?
   // Employment fields

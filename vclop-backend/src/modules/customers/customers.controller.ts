@@ -3,17 +3,26 @@ import {
   Controller,
   Delete,
   Get,
+  HttpCode,
+  HttpStatus,
   Param,
+  ParseFilePipe,
   ParseUUIDPipe,
   Patch,
   Post,
   Query,
   Res,
+  UploadedFile,
   UseGuards,
+  UseInterceptors,
+  MaxFileSizeValidator,
+  FileTypeValidator,
 } from '@nestjs/common';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { ApiBearerAuth, ApiOperation, ApiQuery, ApiTags } from '@nestjs/swagger';
 import { CustomerStatus } from '@prisma/client';
 import { Response } from 'express';
+import { FileInterceptor } from '@nestjs/platform-express';
 import { JwtAuthGuard } from '../../common/guards/jwt-auth.guard';
 import { PermissionsGuard } from '../../common/guards/permissions.guard';
 import { RequirePermissions } from '../../common/decorators/require-permissions.decorator';
@@ -190,5 +199,36 @@ export class CustomersController {
       'Content-Disposition': `attachment; filename="customers-${today}.csv"`,
     });
     res.send(csv);
+  }
+
+  // ── Upload customer photo ──────────────────────────────────────────────────
+
+  @Post(':id/photo')
+  @RequirePermissions('customers:update')
+  @UseInterceptors(FileInterceptor('photo'))
+  @ApiOperation({ summary: 'Upload customer profile photo' })
+  async uploadPhoto(
+    @Param('id', ParseUUIDPipe) id: string,
+    @UploadedFile(
+      new ParseFilePipe({
+        validators: [
+          new MaxFileSizeValidator({ maxSize: 5 * 1024 * 1024 }), // 5MB
+          new FileTypeValidator({ fileType: /image\/(jpeg|jpg|png|webp)/ }),
+        ],
+      }),
+    )
+    file: Express.Multer.File,
+    @CurrentUser() actor: RequestUser,
+  ) {
+    return ok(await this.service.uploadPhoto(id, file, actor.id), 'Photo uploaded');
+  }
+
+  @Delete(':id/photo')
+  @RequirePermissions('customers:update')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Delete customer profile photo' })
+  async deletePhoto(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() actor: RequestUser) {
+    await this.service.deletePhoto(id, actor.id);
+    return ok(null, 'Photo deleted');
   }
 }

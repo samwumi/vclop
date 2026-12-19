@@ -91,6 +91,34 @@ export function Customer360Page() {
     },
   });
 
+  const uploadPhotoMutation = useMutation({
+    mutationFn: (file: File) => {
+      const formData = new FormData();
+      formData.append('photo', file);
+      return customersService.uploadPhoto(id!, formData);
+    },
+    onSuccess: () => {
+      toast.success('Photo uploaded successfully');
+      qc.invalidateQueries({ queryKey: ['customer360', id] });
+    },
+    onError: (error: any) => {
+      const msg = error.response?.data?.message || 'Failed to upload photo';
+      toast.error(msg);
+    },
+  });
+
+  const handlePhotoUpload = (file: File) => {
+    if (file.size > 5 * 1024 * 1024) {
+      toast.error('Photo must be less than 5MB');
+      return;
+    }
+    if (!file.type.startsWith('image/')) {
+      toast.error('Please select an image file');
+      return;
+    }
+    uploadPhotoMutation.mutate(file);
+  };
+
   if (isLoading) return <PageLoader />;
   if (!data) return null;
 
@@ -121,11 +149,32 @@ export function Customer360Page() {
           <div className="flex flex-col sm:flex-row items-start gap-4">
 
             {/* Avatar */}
-            <img 
-              src={getCustomerAvatar(c.firstName, c.lastName)} 
-              alt={`${c.firstName} ${c.lastName}`}
-              className="w-16 h-16 rounded-2xl flex-shrink-0 bg-gray-100"
-            />
+            <div className="relative">
+              <img 
+                src={getCustomerAvatar(c.firstName, c.lastName, c.photoPath)} 
+                alt={`${c.firstName} ${c.lastName}`}
+                className="w-16 h-16 rounded-2xl flex-shrink-0 bg-gray-100 object-cover"
+              />
+              {hasPermission('customers:update') && (
+                <label 
+                  htmlFor="customer-photo-upload" 
+                  className="absolute -bottom-1 -right-1 w-6 h-6 bg-brand-600 text-white rounded-full flex items-center justify-center cursor-pointer hover:bg-brand-700 transition-colors"
+                  title="Upload photo"
+                >
+                  <input
+                    type="file"
+                    id="customer-photo-upload"
+                    accept="image/*"
+                    className="hidden"
+                    onChange={(e) => {
+                      const file = e.target.files?.[0];
+                      if (file) handlePhotoUpload(file);
+                    }}
+                  />
+                  <span className="text-xs">📷</span>
+                </label>
+              )}
+            </div>
 
             {/* Name + contact + KYC progress */}
             <div className="flex-1 min-w-0">

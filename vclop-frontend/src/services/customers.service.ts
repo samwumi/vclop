@@ -37,6 +37,17 @@ export const customersService = {
     return data.data!;
   },
 
+  async uploadPhoto(id: string, formData: FormData): Promise<{ photoUrl: string }> {
+    const { data } = await api.post<ApiResponse<{ photoUrl: string }>>(`/customers/${id}/photo`, formData, {
+      headers: { 'Content-Type': 'multipart/form-data' },
+    });
+    return data.data!;
+  },
+
+  async deletePhoto(id: string): Promise<void> {
+    await api.delete(`/customers/${id}/photo`);
+  },
+
   /** One generic status transition endpoint covers KYC progression and blacklist/unblacklist — there's no separate route per action. */
   async updateStatus(id: string, status: CustomerStatus, reason?: string): Promise<Customer> {
     const { data } = await api.patch<ApiResponse<Customer>>(`/customers/${id}/status`, { status, reason });

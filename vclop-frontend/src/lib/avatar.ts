@@ -3,17 +3,30 @@
  */
 
 /**
- * Generate a consistent avatar URL using DiceBear API (free, no attribution required)
- * Uses "initials" style which shows the first letters of the name
+ * Get customer's avatar - uses uploaded photo if available, otherwise generates one
+ * @param customer - Customer object with optional photoPath
  * @param firstName - Customer's first name
  * @param lastName - Customer's last name
  * @returns URL to avatar image
  */
-export function getCustomerAvatar(firstName: string, lastName: string): string {
-  // Use DiceBear API v7 with initials style
-  // https://www.dicebear.com/styles/initials
+export function getCustomerAvatar(
+  firstName: string,
+  lastName: string,
+  photoPath?: string | null
+): string {
+  // If customer has uploaded photo, use that
+  if (photoPath) {
+    // If it's a full URL, return as-is
+    if (photoPath.startsWith('http')) {
+      return photoPath;
+    }
+    // Otherwise, construct the URL from the backend
+    const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000';
+    return `${baseUrl}/storage/${photoPath}`;
+  }
+
+  // Fall back to generated avatar
   const seed = `${firstName}-${lastName}`.toLowerCase().replace(/\s+/g, '-');
-  
   return `https://api.dicebear.com/7.x/initials/svg?seed=${encodeURIComponent(seed)}&backgroundColor=0066CC,00A86B,FFB900,D13438,8E44AD,E67E22`;
 }
 

@@ -212,6 +212,7 @@ export interface Customer {
   nin: string | null;
   residentialAddress: string | null;
   businessAddress: string | null;
+  photoPath: string | null;
   gpsLat: number | null;
   gpsLng: number | null;
   branchId: string | null;

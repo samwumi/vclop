@@ -668,4 +668,75 @@ export class CustomersService {
 
     return customer;
   }
+
+  // ────────────────────────────────────────────────────────────────────────────
+  // UPLOAD CUSTOMER PHOTO
+  // ────────────────────────────────────────────────────────────────────────────
+
+  async uploadPhoto(id: string, file: Express.Multer.File, updatedById: string): Promise<{ photoUrl: string }> {
+    const customer = await this.assertExists(id);
+
+    // Delete old photo if exists
+    if (customer.photoPath) {
+      try {
+        await this.storage.deleteFile(customer.photoPath);
+      } catch (error) {
+        this.logger.warn(`Failed to delete old photo: ${error}`);
+      }
+    }
+
+    // Store new photo
+    const stored = await this.storage.storeFile(file, 'customer-photos');
+
+    // Update customer record
+    await this.prisma.customer.update({
+      where: { id },
+      data: {
+        photoPath: stored.key,
+        updatedById,
+      },
+    });
+
+    this.events.emit('audit.log', {
+      userId: updatedById,
+      action: AuditAction.UPDATE,
+      module: 'customers',
+      entityId: id,
+      entityType: 'Customer',
+      description: `Uploaded photo for customer ${customer.customerNumber}`,
+      isSuccess: true,
+    });
+
+    return { photoUrl: stored.url };
+  }
+
+  async deletePhoto(id: string, updatedById: string): Promise<void> {
+    const customer = await this.assertExists(id);
+
+    if (!customer.photoPath) {
+      throw new BusinessException('Customer has no photo to delete');
+    }
+
+    // Delete from storage
+    await this.storage.deleteFile(customer.photoPath);
+
+    // Update customer record
+    await this.prisma.customer.update({
+      where: { id },
+      data: {
+        photoPath: null,
+        updatedById,
+      },
+    });
+
+    this.events.emit('audit.log', {
+      userId: updatedById,
+      action: AuditAction.UPDATE,
+      module: 'customers',
+      entityId: id,
+      entityType: 'Customer',
+      description: `Deleted photo for customer ${customer.customerNumber}`,
+      isSuccess: true,
+    });
+  }
 }

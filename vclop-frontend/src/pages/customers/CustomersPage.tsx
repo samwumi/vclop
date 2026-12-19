@@ -137,9 +137,9 @@ export function CustomersPage() {
                 <td>
                   <div className="flex items-center gap-2.5">
                     <img 
-                      src={getCustomerAvatar(c.firstName, c.lastName)} 
+                      src={getCustomerAvatar(c.firstName, c.lastName, c.photoPath)} 
                       alt={`${c.firstName} ${c.lastName}`}
-                      className="w-8 h-8 rounded-full flex-shrink-0 bg-gray-100"
+                      className="w-8 h-8 rounded-full flex-shrink-0 bg-gray-100 object-cover"
                     />
                     <div>
                       <p className="text-sm font-medium text-gray-800">{c.firstName} {c.lastName}</p>
