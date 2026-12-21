@@ -20,14 +20,14 @@ export function getCustomerAvatar(
     if (photoPath.startsWith('http')) {
       return photoPath;
     }
-    // If it starts with /uploads, it's already the correct path
+    
+    // If it starts with /uploads, it's already the correct absolute path
     if (photoPath.startsWith('/uploads/')) {
-      const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000';
-      return `${baseUrl}${photoPath}`;
+      return photoPath;
     }
+    
     // Otherwise, construct the URL with /uploads prefix
-    const baseUrl = import.meta.env.VITE_API_URL || 'http://localhost:3000';
-    return `${baseUrl}/uploads/${photoPath}`;
+    return `/uploads/${photoPath}`;
   }
 
   // Fall back to generated avatar
