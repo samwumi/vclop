@@ -154,12 +154,13 @@ export function NewCustomerPage() {
       
       return customer;
     },
-    onSuccess: (response: any) => {
-      const customer = response.profile || response;
-      toast.success(`Customer ${customer.firstName} ${customer.lastName} (${customer.customerNumber}) registered successfully`);
+    onSuccess: (customer: any) => {
+      // Handle both Customer and { profile: Customer } response formats
+      const customerData = customer?.profile || customer;
+      toast.success(`Customer ${customerData.firstName} ${customerData.lastName} (${customerData.customerNumber}) registered successfully`);
       qc.invalidateQueries({ queryKey: ['customers'] });
       // Go directly to Additional Details tab so officer can fill employment/NOK info
-      navigate(`/customers/${customer.id}?tab=details`);
+      navigate(`/customers/${customerData.id}?tab=details`);
     },
     onError: (err: unknown) => {
       const response = (err as { response?: { data?: { message?: string; errors?: { field: string; message: string }[] } } })?.response;
