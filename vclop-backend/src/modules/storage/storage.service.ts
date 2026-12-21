@@ -104,8 +104,11 @@ class LocalStorageDriver implements StorageDriver {
   async store(buffer: Buffer, key: string, _mimeType: string): Promise<string> {
     const fullPath = path.join(this.uploadDir, key);
     const dir = path.dirname(fullPath);
+    console.log(`[LocalStorageDriver] Storing file at: ${fullPath}`);
+    console.log(`[LocalStorageDriver] Creating directory: ${dir}`);
     await fs.mkdir(dir, { recursive: true });
     await fs.writeFile(fullPath, buffer);
+    console.log(`[LocalStorageDriver] File written successfully`);
     return this.getUrl(key);
   }
 

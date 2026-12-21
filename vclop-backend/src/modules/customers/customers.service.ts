@@ -690,7 +690,9 @@ export class CustomersService {
     }
 
     // Store new photo
+    this.logger.log(`Uploading photo for customer ${customer.customerNumber}: ${file.originalname} (${file.size} bytes)`);
     const stored = await this.storage.storeFile(file, 'customer-photos');
+    this.logger.log(`Photo stored at key: ${stored.key}, URL: ${stored.url}`);
 
     // Update customer record
     await this.prisma.customer.update({
