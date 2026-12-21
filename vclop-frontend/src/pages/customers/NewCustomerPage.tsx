@@ -130,8 +130,9 @@ export function NewCustomerPage() {
       if (form.thirdPartyDataSharingConsent) payload.thirdPartyDataSharingConsent = form.thirdPartyDataSharingConsent;
       
       // Create customer first
-      const customer = await customersService.create(payload);
-      const customerData = customer.profile || customer;
+      const response = await customersService.create(payload);
+      // Handle both Customer and { profile: Customer } response formats  
+      const customerData = (response as any)?.profile || response;
       
       // Upload signature if provided
       if (signaturePadRef.current && !signaturePadRef.current.isEmpty()) {
@@ -152,7 +153,7 @@ export function NewCustomerPage() {
         }
       }
       
-      return customer;
+      return response;
     },
     onSuccess: (customer: any) => {
       // Handle both Customer and { profile: Customer } response formats
