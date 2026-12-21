@@ -42,6 +42,7 @@
     "react-grid-layout": "^1.4.4",
     "react-hook-form": "^7.52.1",
     "react-router-dom": "^6.24.0",
+    "react-signature-canvas": "^1.0.6",
     "recharts": "^3.0.0",
     "sonner": "^1.5.0",
     "tailwind-merge": "^2.4.0",
@@ -50,6 +51,7 @@
     "vite": "^5.3.4",
     "xlsx": "^0.18.5",
     "zod": "^3.23.8",
-    "zustand": "^4.5.4"
+    "zustand": "^4.5.4",
+    "@types/react-signature-canvas": "^1.0.5"
   }
 }

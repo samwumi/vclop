@@ -680,6 +680,7 @@ model Customer {
   residentialAddress               String?            @db.VarChar(500)
   businessAddress                  String?            @db.VarChar(500)
   photoPath                        String?            @db.VarChar(500) // Customer profile photo
+  signaturePath                    String?            @db.VarChar(500) // Customer digital signature
   gpsLat                           Float?
   gpsLng                           Float?
   // Employment fields

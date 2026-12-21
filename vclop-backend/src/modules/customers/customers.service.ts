@@ -745,4 +745,77 @@ export class CustomersService {
       isSuccess: true,
     });
   }
+
+  // ────────────────────────────────────────────────────────────────────────────
+  // Signature Upload/Delete
+  // ────────────────────────────────────────────────────────────────────────────
+
+  async uploadSignature(id: string, file: Express.Multer.File, updatedById: string): Promise<{ signatureUrl: string }> {
+    const customer = await this.assertExists(id);
+
+    // Delete old signature if exists
+    if (customer.signaturePath) {
+      try {
+        await this.storage.deleteFile(customer.signaturePath);
+      } catch (error) {
+        this.logger.warn(`Failed to delete old signature: ${error}`);
+      }
+    }
+
+    // Store new signature
+    this.logger.log(`Uploading signature for customer ${customer.customerNumber}: ${file.originalname} (${file.size} bytes)`);
+    const stored = await this.storage.storeFile(file, 'customer-signatures');
+    this.logger.log(`Signature stored at key: ${stored.key}, URL: ${stored.url}`);
+
+    // Update customer record
+    await this.prisma.customer.update({
+      where: { id },
+      data: {
+        signaturePath: stored.key,
+        updatedById,
+      },
+    });
+
+    this.events.emit('audit.log', {
+      userId: updatedById,
+      action: AuditAction.UPDATE,
+      module: 'customers',
+      entityId: id,
+      entityType: 'Customer',
+      description: `Uploaded signature for customer ${customer.customerNumber}`,
+      isSuccess: true,
+    });
+
+    return { signatureUrl: stored.url };
+  }
+
+  async deleteSignature(id: string, updatedById: string): Promise<void> {
+    const customer = await this.assertExists(id);
+
+    if (!customer.signaturePath) {
+      throw new BusinessException('Customer has no signature to delete');
+    }
+
+    // Delete from storage
+    await this.storage.deleteFile(customer.signaturePath);
+
+    // Update customer record
+    await this.prisma.customer.update({
+      where: { id },
+      data: {
+        signaturePath: null,
+        updatedById,
+      },
+    });
+
+    this.events.emit('audit.log', {
+      userId: updatedById,
+      action: AuditAction.UPDATE,
+      module: 'customers',
+      entityId: id,
+      entityType: 'Customer',
+      description: `Deleted signature for customer ${customer.customerNumber}`,
+      isSuccess: true,
+    });
+  }
 }

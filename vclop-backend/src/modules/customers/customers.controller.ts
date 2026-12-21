@@ -230,4 +230,35 @@ export class CustomersController {
     await this.service.deletePhoto(id, actor.id);
     return ok(null, 'Photo deleted');
   }
+
+  // ── Upload customer signature ──────────────────────────────────────────────
+
+  @Post(':id/signature')
+  @RequirePermissions('customers:update')
+  @UseInterceptors(FileInterceptor('signature'))
+  @ApiOperation({ summary: 'Upload customer digital signature' })
+  async uploadSignature(
+    @Param('id', ParseUUIDPipe) id: string,
+    @UploadedFile(
+      new ParseFilePipe({
+        validators: [
+          new MaxFileSizeValidator({ maxSize: 2 * 1024 * 1024 }), // 2MB
+          new FileTypeValidator({ fileType: /image\/(jpeg|jpg|png)/ }),
+        ],
+      }),
+    )
+    file: Express.Multer.File,
+    @CurrentUser() actor: RequestUser,
+  ) {
+    return ok(await this.service.uploadSignature(id, file, actor.id), 'Signature uploaded');
+  }
+
+  @Delete(':id/signature')
+  @RequirePermissions('customers:update')
+  @HttpCode(HttpStatus.OK)
+  @ApiOperation({ summary: 'Delete customer signature' })
+  async deleteSignature(@Param('id', ParseUUIDPipe) id: string, @CurrentUser() actor: RequestUser) {
+    await this.service.deleteSignature(id, actor.id);
+    return ok(null, 'Signature deleted');
+  }
 }

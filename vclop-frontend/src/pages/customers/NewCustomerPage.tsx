@@ -1,9 +1,10 @@
-import { useState, useCallback, memo, useEffect } from 'react';
+import { useState, useCallback, memo, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/query-core';
 import { toast } from 'sonner';
 import { customersService } from '@/services/customers.service';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
+import { SignaturePad, type SignaturePadRef } from '@/components/SignaturePad';
 import { api } from '@/lib/axios';
 import { useAuthStore } from '@/stores/auth.store';
 import type { ApiResponse } from '@/types/api.types';
@@ -72,6 +73,7 @@ const FormField = memo(function FormField({
 export function NewCustomerPage() {
   const [form, setForm] = useState<FormState>(EMPTY);
   const [errors, setErrors] = useState<Record<string, string>>({});
+  const signaturePadRef = useRef<SignaturePadRef>(null);
   const navigate = useNavigate();
   const qc = useQueryClient();
   const { user } = useAuthStore();
@@ -107,7 +109,7 @@ export function NewCustomerPage() {
   }, []);
 
   const mutation = useMutation({
-    mutationFn: () => {
+    mutationFn: async () => {
       const payload: Record<string, unknown> = {
         type: form.type,
         firstName: form.firstName,
@@ -131,7 +133,30 @@ export function NewCustomerPage() {
       // Optional consent
       if (form.marketingConsent) payload.marketingConsent = form.marketingConsent;
       if (form.thirdPartyDataSharingConsent) payload.thirdPartyDataSharingConsent = form.thirdPartyDataSharingConsent;
-      return customersService.create(payload);
+      
+      // Create customer first
+      const customer = await customersService.create(payload);
+      
+      // Upload signature if provided
+      if (signaturePadRef.current && !signaturePadRef.current.isEmpty()) {
+        const signatureDataUrl = signaturePadRef.current.toDataURL();
+        // Convert base64 to blob
+        const response = await fetch(signatureDataUrl);
+        const blob = await response.blob();
+        const file = new File([blob], 'signature.png', { type: 'image/png' });
+        
+        const formData = new FormData();
+        formData.append('signature', file);
+        
+        try {
+          await customersService.uploadSignature(customer.profile.id, formData);
+        } catch (err) {
+          console.error('Failed to upload signature:', err);
+          // Don't fail the whole registration if signature upload fails
+        }
+      }
+      
+      return customer;
     },
     onSuccess: (response: any) => {
       const customer = response.profile || response;
@@ -220,6 +245,24 @@ export function NewCustomerPage() {
                 ))}
               </select>
               {errors.branchId && <p className="text-xs text-red-500 mt-0.5">{errors.branchId}</p>}
+            </div>
+          </div>
+
+          {/* Digital Signature Section */}
+          <div className="border-t border-gray-200 pt-5">
+            <h3 className="text-sm font-semibold text-gray-900 mb-3">Customer Signature</h3>
+            <p className="text-xs text-gray-600 mb-3">
+              Please have the customer sign below to confirm the information provided is accurate.
+            </p>
+            <div className="flex flex-col gap-2">
+              <SignaturePad ref={signaturePadRef} width={500} height={150} />
+              <button
+                type="button"
+                onClick={() => signaturePadRef.current?.clear()}
+                className="btn-secondary text-xs w-fit"
+              >
+                Clear Signature
+              </button>
             </div>
           </div>
 
