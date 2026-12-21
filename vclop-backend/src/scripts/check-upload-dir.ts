@@ -54,7 +54,7 @@ try {
   console.log('✅ Write test successful');
   
 } catch (error) {
-  console.error('❌ Error:', error.message);
+  console.error('❌ Error:', (error as Error).message);
   process.exit(1);
 }
 
