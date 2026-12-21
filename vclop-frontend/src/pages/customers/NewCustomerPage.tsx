@@ -1,6 +1,6 @@
 import { useState, useCallback, memo, useEffect, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useMutation, useQuery, useQueryClient } from '@tanstack/query-core';
+import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
 import { customersService } from '@/services/customers.service';
 import { Breadcrumbs } from '@/components/ui/Breadcrumbs';
@@ -85,11 +85,6 @@ export function NewCustomerPage() {
       return data.data ?? [];
     },
     staleTime: 5 * 60 * 1000,
-    // Pre-select officer's branch once branches load
-    select: (data) => {
-      // Side-effect: set branchId to officer's branch if not already set
-      return data;
-    },
   });
 
   // Pre-select the logged-in officer's branch
@@ -136,6 +131,7 @@ export function NewCustomerPage() {
       
       // Create customer first
       const customer = await customersService.create(payload);
+      const customerData = customer.profile || customer;
       
       // Upload signature if provided
       if (signaturePadRef.current && !signaturePadRef.current.isEmpty()) {
@@ -149,7 +145,7 @@ export function NewCustomerPage() {
         formData.append('signature', file);
         
         try {
-          await customersService.uploadSignature(customer.profile.id, formData);
+          await customersService.uploadSignature(customerData.id, formData);
         } catch (err) {
           console.error('Failed to upload signature:', err);
           // Don't fail the whole registration if signature upload fails
